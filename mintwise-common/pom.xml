@@ -15,4 +15,20 @@
 	<name>mintwise-common</name>
 	<description>Shared technical plumbing for MintWise services. No domain logic.</description>
 
+	<dependencies>
+		<!-- Servlet filters, ProblemDetail and @RestControllerAdvice all come from Spring MVC.
+		     Every service that uses this library is a Spring MVC app anyway. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<!-- MockMvc and @SpringBootTest, to test the filter and error handler in this module. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
 </project>
