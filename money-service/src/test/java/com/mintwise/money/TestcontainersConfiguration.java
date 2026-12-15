@@ -1,4 +1,4 @@
-package com.mintwise;
+package com.mintwise.money;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;

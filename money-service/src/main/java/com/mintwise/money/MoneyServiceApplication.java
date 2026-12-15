@@ -1,13 +1,13 @@
-package com.mintwise;
+package com.mintwise.money;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class MintwiseApplication {
+public class MoneyServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MintwiseApplication.class, args);
+		SpringApplication.run(MoneyServiceApplication.class, args);
 	}
 
 }
