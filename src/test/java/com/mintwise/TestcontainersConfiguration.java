@@ -12,7 +12,11 @@ class TestcontainersConfiguration {
 	@Bean
 	@ServiceConnection
 	PostgreSQLContainer postgresContainer() {
-		return new PostgreSQLContainer(DockerImageName.parse("postgres:latest"));
+		// Same image as compose.yaml, so tests run the same Postgres version with pgvector installed.
+		// pgvector's image is Postgres plus an extension, so we declare it a compatible substitute.
+		DockerImageName image = DockerImageName.parse("pgvector/pgvector:pg17")
+				.asCompatibleSubstituteFor("postgres");
+		return new PostgreSQLContainer(image);
 	}
 
 }
