@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 
 import com.mintwise.money.config.DevSecurityConfig;
+import com.mintwise.money.config.DevSeedController;
 import com.mintwise.money.config.DevTokenController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Proves that outside the dev profile the token endpoint does not exist at all.
+ * Proves that outside the dev profile the dev endpoints (token, seed) do not exist at all.
  * <p>
  * Without "dev" the app has no JwtDecoder (in production one comes from Cognito), so this test
  * supplies a mock decoder that accepts the token "valid-token".
@@ -49,6 +50,7 @@ class DevTokenAbsentTest {
 	void devBeansAreNotCreated() {
 		assertThat(context.getBeansOfType(DevTokenController.class)).isEmpty();
 		assertThat(context.getBeansOfType(DevSecurityConfig.class)).isEmpty();
+		assertThat(context.getBeansOfType(DevSeedController.class)).isEmpty();
 	}
 
 	@Test
@@ -60,6 +62,25 @@ class DevTokenAbsentTest {
 
 	@Test
 	void devTokenUrlDoesNotExistEvenForAnAuthenticatedCaller() throws Exception {
+		givenAValidToken();
+
+		mockMvc
+			.perform(post("/dev/token").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"subject\":\"x\"}"))
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void seedUrlDoesNotExistEvenForAnAuthenticatedCaller() throws Exception {
+		givenAValidToken();
+
+		mockMvc.perform(post("/dev/seed-transactions").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token"))
+			.andExpect(status().isNotFound());
+	}
+
+	/** The mock decoder accepts "valid-token" as a token for the subject "someone". */
+	private void givenAValidToken() {
 		Jwt jwt = Jwt.withTokenValue("valid-token")
 			.header("alg", "HS256")
 			.subject("someone")
@@ -67,12 +88,6 @@ class DevTokenAbsentTest {
 			.expiresAt(Instant.now().plusSeconds(60))
 			.build();
 		given(jwtDecoder.decode(anyString())).willReturn(jwt);
-
-		mockMvc
-			.perform(post("/dev/token").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"subject\":\"x\"}"))
-			.andExpect(status().isNotFound());
 	}
 
 }
