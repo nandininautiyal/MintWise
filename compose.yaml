@@ -4,7 +4,7 @@ services:
     labels:
       org.springframework.boot.service-connection: postgres
     environment:
-      - 'POSTGRES_DB=mintwise'
+      - 'POSTGRES_DB=money'
       - 'POSTGRES_USER=mintwise'
       - 'POSTGRES_PASSWORD=mintwise'
     ports:

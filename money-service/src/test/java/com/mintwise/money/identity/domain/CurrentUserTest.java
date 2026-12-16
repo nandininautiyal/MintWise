@@ -2,9 +2,13 @@ package com.mintwise.money.identity.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -13,10 +17,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-/** Plain unit test: no Spring context, we fill the SecurityContext by hand. */
+/** Plain unit test: no Spring context. We fill the SecurityContext by hand and mock UserService. */
 class CurrentUserTest {
 
-	private final CurrentUser currentUser = new CurrentUser();
+	private final UserService userService = mock(UserService.class);
+
+	private final CurrentUser currentUser = new CurrentUser(userService);
 
 	@AfterEach
 	void clearSecurityContext() {
@@ -26,15 +32,24 @@ class CurrentUserTest {
 
 	@Test
 	void returnsSubjectOfTheJwt() {
-		Jwt jwt = Jwt.withTokenValue("token-value")
-			.header("alg", "HS256")
-			.subject("dev-user-1")
-			.issuedAt(Instant.now())
-			.expiresAt(Instant.now().plusSeconds(60))
-			.build();
-		SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt, List.of()));
+		authenticateAs("dev-user-1");
 
 		assertThat(currentUser.subject()).isEqualTo("dev-user-1");
+	}
+
+	@Test
+	void idLooksUpTheUserBySubject() {
+		UUID userId = UUID.randomUUID();
+		given(userService.findOrCreateIdBySubject("dev-user-1")).willReturn(userId);
+		authenticateAs("dev-user-1");
+
+		assertThat(currentUser.id()).isEqualTo(userId);
+	}
+
+	@Test
+	void idFailsWithoutTouchingTheDatabaseWhenNobodyIsAuthenticated() {
+		assertThatIllegalStateException().isThrownBy(currentUser::id);
+		verifyNoInteractions(userService);
 	}
 
 	@Test
@@ -47,6 +62,16 @@ class CurrentUserTest {
 		SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("someone", "pw"));
 
 		assertThatIllegalStateException().isThrownBy(currentUser::subject);
+	}
+
+	private static void authenticateAs(String subject) {
+		Jwt jwt = Jwt.withTokenValue("token-value")
+			.header("alg", "HS256")
+			.subject(subject)
+			.issuedAt(Instant.now())
+			.expiresAt(Instant.now().plusSeconds(60))
+			.build();
+		SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt, List.of()));
 	}
 
 }

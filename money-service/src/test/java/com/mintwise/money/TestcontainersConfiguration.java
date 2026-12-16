@@ -16,7 +16,8 @@ class TestcontainersConfiguration {
 		// pgvector's image is Postgres plus an extension, so we declare it a compatible substitute.
 		DockerImageName image = DockerImageName.parse("pgvector/pgvector:pg17")
 				.asCompatibleSubstituteFor("postgres");
-		return new PostgreSQLContainer(image);
+		// Same database name as compose.yaml.
+		return new PostgreSQLContainer(image).withDatabaseName("money");
 	}
 
 }

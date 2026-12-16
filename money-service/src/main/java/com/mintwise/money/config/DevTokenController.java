@@ -38,7 +38,8 @@ public class DevTokenController {
 	 * @param scopes optional; {@code ["internal"]} for a service-to-service token
 	 */
 	public record DevTokenRequest(
-			@NotBlank @Size(max = 100)
+			// 64: the size of users.auth_subject, where the subject ends up.
+			@NotBlank @Size(max = 64)
 			@Pattern(regexp = "[A-Za-z0-9._@-]+", message = "may contain only letters, digits and . _ @ -")
 			String subject,
 			List<@Pattern(regexp = ALLOWED_SCOPES_REGEX, message = "unknown scope; allowed: internal") String> scopes) {
