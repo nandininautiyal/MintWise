@@ -36,6 +36,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>
 		</dependency>
+		<!-- Spring Security as an OAuth2 resource server: checks JWTs on every request
+		     (JwtDecoder). Also brings JwtEncoder, which the dev-only /dev/token endpoint uses. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
@@ -77,6 +83,11 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation-test</artifactId>
 			<scope>test</scope>
 		</dependency>
@@ -114,6 +125,12 @@
 					     behave the same. maven.multiModuleProjectDirectory is the folder that
 					     holds .mvn/, i.e. the repository root. -->
 					<workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+					<!-- spring-boot:run is only used on a dev machine, so it starts the "dev"
+					     profile: tokens come from /dev/token, signed with the secret in .env.
+					     Override with -Dspring-boot.run.profiles=... if needed. -->
+					<profiles>
+						<profile>dev</profile>
+					</profiles>
 				</configuration>
 			</plugin>
 		</plugins>

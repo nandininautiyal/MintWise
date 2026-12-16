@@ -23,6 +23,16 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Only for the shared 401/403 handlers in com.mintwise.common.security. "optional" means
+		     a service that depends on this library does NOT get Spring Security through it: the
+		     service adds Security itself, and only then are those handlers switched on
+		     (see @ConditionalOnClass in MintwiseCommonAutoConfiguration). Version from Boot's BOM. -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-web</artifactId>
+			<optional>true</optional>
+		</dependency>
+
 		<!-- MockMvc and @SpringBootTest, to test the filter and error handler in this module. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

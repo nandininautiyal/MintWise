@@ -11,7 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -21,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles({ "dev", "test" })
 class ErrorHandlingIntegrationTest {
 
 	@Autowired
@@ -28,7 +31,10 @@ class ErrorHandlingIntegrationTest {
 
 	@Test
 	void unknownUrlReturnsProblemDetailsWithCorrelationId() throws Exception {
-		mockMvc.perform(get("/does-not-exist"))
+		// Since task 2 every URL needs a token; without one this would be a 401 (see SecurityIntegrationTest).
+		String token = DevTokens.userToken(mockMvc, "dev-user-1");
+
+		mockMvc.perform(get("/does-not-exist").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 			.andExpect(status().isNotFound())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(header().exists("X-Correlation-Id"))

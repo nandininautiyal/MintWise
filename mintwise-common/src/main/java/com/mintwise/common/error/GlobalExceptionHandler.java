@@ -1,12 +1,11 @@
 package com.mintwise.common.error;
 
-import java.net.URI;
 import java.util.List;
-import java.util.Locale;
 
-import com.mintwise.common.correlation.CorrelationId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -33,13 +32,16 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * Spring's own exceptions (unknown URL, wrong method, unreadable JSON, Bean Validation) are
  * handled by the parent class {@link ResponseEntityExceptionHandler}; we only add our fields in
  * {@link #handleExceptionInternal}. Our own exceptions and unexpected ones have handlers below.
+ * <p>
+ * Runs last of all advices ({@code LOWEST_PRECEDENCE}): Spring asks advices in order and uses the
+ * first one that has a matching handler. Our catch-all {@code Exception} handler matches
+ * everything, so more specific advices (such as the security one) must be asked first.
  */
 @RestControllerAdvice
+@Order(Ordered.LOWEST_PRECEDENCE)
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-	private static final String TYPE_PREFIX = "https://mintwise.dev/errors/";
 
 	private static final String INTERNAL_ERROR_DETAIL =
 			"Something went wrong on our side. Quote the correlation ID if you contact support.";
@@ -51,9 +53,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	/** Exceptions our services throw on purpose. */
 	@ExceptionHandler(ApiException.class)
 	public ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
-		problem.setTitle(ex.getTitle());
-		addMintwiseFields(problem, ex.getCode());
+		ProblemDetail problem =
+				ProblemDetails.create(ex.getStatus(), ex.getCode(), ex.getTitle(), ex.getMessage());
 		return ResponseEntity.status(ex.getStatus()).body(problem);
 	}
 
@@ -64,9 +65,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex) {
 		log.error("Unhandled exception", ex);
-		ProblemDetail problem =
-				ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, INTERNAL_ERROR_DETAIL);
-		addMintwiseFields(problem, "INTERNAL_ERROR");
+		ProblemDetail problem = ProblemDetails.create(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+				"Internal Server Error", INTERNAL_ERROR_DETAIL);
 		return ResponseEntity.internalServerError().body(problem);
 	}
 
@@ -90,7 +90,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			if (ex instanceof MethodArgumentNotValidException invalid) {
 				problem.setProperty("errors", fieldViolations(invalid));
 			}
-			addMintwiseFields(problem, code);
+			ProblemDetails.addMintwiseFields(problem, code);
 		}
 		return response;
 	}
@@ -116,17 +116,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			.stream()
 			.map(error -> new FieldViolation(error.getField(), error.getDefaultMessage()))
 			.toList();
-	}
-
-	/** Adds type, code and correlationId: the parts RFC 9457 leaves to each API. */
-	private static void addMintwiseFields(ProblemDetail problem, String code) {
-		// VALIDATION_FAILED -> https://mintwise.dev/errors/validation-failed
-		problem.setType(URI.create(TYPE_PREFIX + code.toLowerCase(Locale.ROOT).replace('_', '-')));
-		problem.setProperty("code", code);
-		String correlationId = CorrelationId.current();
-		if (correlationId != null) {
-			problem.setProperty("correlationId", correlationId);
-		}
 	}
 
 }
