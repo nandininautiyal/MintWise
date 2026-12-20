@@ -1,6 +1,8 @@
 package com.mintwise.money.transactions.domain;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -11,6 +13,7 @@ import com.mintwise.common.error.NotFoundException;
 import com.mintwise.common.error.ValidationFailedException;
 import com.mintwise.common.error.VersionConflictException;
 import com.mintwise.money.transactions.infra.CategoryRepository;
+import com.mintwise.money.transactions.infra.CategoryTotalsQuery;
 import com.mintwise.money.transactions.infra.MerchantOverrideRepository;
 import com.mintwise.money.transactions.infra.TransactionBulkWriter;
 import com.mintwise.money.transactions.infra.TransactionListQuery;
@@ -42,14 +45,17 @@ public class TransactionService {
 
 	private final TransactionBulkWriter bulkWriter;
 
+	private final CategoryTotalsQuery categoryTotalsQuery;
+
 	public TransactionService(TransactionRepository transactions, TransactionListQuery listQuery,
 			CategoryRepository categories, MerchantOverrideRepository merchantOverrides,
-			TransactionBulkWriter bulkWriter) {
+			TransactionBulkWriter bulkWriter, CategoryTotalsQuery categoryTotalsQuery) {
 		this.transactions = transactions;
 		this.listQuery = listQuery;
 		this.categories = categories;
 		this.merchantOverrides = merchantOverrides;
 		this.bulkWriter = bulkWriter;
+		this.categoryTotalsQuery = categoryTotalsQuery;
 	}
 
 	/**
@@ -119,6 +125,21 @@ public class TransactionService {
 			merchantOverrides.upsert(userId, merchantKey, change.categoryCode(), Instant.now());
 		}
 		return TransactionView.from(txn);
+	}
+
+	/**
+	 * The user's net total per category for {@code month}, and for the previous months (up to 3)
+	 * that the user's history fully covers. Used by the spending summary.
+	 * <p>
+	 * Two small queries: the earliest transaction date decides which previous months count
+	 * ({@link CategoryTotals#fullyCoveredPreviousMonths}), then one GROUP BY query sums exactly
+	 * those months, so a partly covered month adds neither to the sum nor to the divisor.
+	 */
+	@Transactional(readOnly = true)
+	public CategoryTotals categoryTotals(UUID userId, YearMonth month) {
+		LocalDate earliest = categoryTotalsQuery.earliestTransactionDate(userId).orElse(null);
+		int coveredMonths = CategoryTotals.fullyCoveredPreviousMonths(earliest, month);
+		return new CategoryTotals(categoryTotalsQuery.forMonth(userId, month, coveredMonths), coveredMonths);
 	}
 
 	/** True if the user has at least one transaction. */
