@@ -22,6 +22,9 @@ import org.hibernate.type.SqlTypes;
  * <p>
  * The category is stored as its code (a String) rather than a link to a {@link Category} object,
  * which keeps loading simple; the service checks the code exists before setting it.
+ * <p>
+ * New rows are not created through this class: they are inserted in bulk by
+ * {@code TransactionBulkWriter}, which can skip duplicates. JPA is used to read and update.
  */
 @Entity
 @Table(name = "transactions")
@@ -76,23 +79,6 @@ public class Transaction {
 
 	/** For JPA only. */
 	protected Transaction() {
-	}
-
-	/** A new transaction, not yet saved. {@code version} stays null so Spring Data knows it is new. */
-	Transaction(UUID id, UUID userId, NewTransaction data, String dedupHash, Instant now) {
-		this.id = id;
-		this.userId = userId;
-		this.txnDate = data.date();
-		this.amountPaise = data.amountPaise();
-		this.direction = data.direction();
-		this.description = data.description();
-		this.merchant = data.merchant();
-		this.categoryCode = data.categoryCode();
-		this.categorySource = data.categorySource();
-		this.statementId = null;
-		this.dedupHash = dedupHash;
-		this.createdAt = now;
-		this.updatedAt = now;
 	}
 
 	/** The user chose a category. USER always wins over any automatic source. */

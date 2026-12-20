@@ -1,15 +1,9 @@
 package com.mintwise.money.transactions.domain;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -18,6 +12,7 @@ import com.mintwise.common.error.ValidationFailedException;
 import com.mintwise.common.error.VersionConflictException;
 import com.mintwise.money.transactions.infra.CategoryRepository;
 import com.mintwise.money.transactions.infra.MerchantOverrideRepository;
+import com.mintwise.money.transactions.infra.TransactionBulkWriter;
 import com.mintwise.money.transactions.infra.TransactionListQuery;
 import com.mintwise.money.transactions.infra.TransactionRepository;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -45,12 +40,16 @@ public class TransactionService {
 
 	private final MerchantOverrideRepository merchantOverrides;
 
+	private final TransactionBulkWriter bulkWriter;
+
 	public TransactionService(TransactionRepository transactions, TransactionListQuery listQuery,
-			CategoryRepository categories, MerchantOverrideRepository merchantOverrides) {
+			CategoryRepository categories, MerchantOverrideRepository merchantOverrides,
+			TransactionBulkWriter bulkWriter) {
 		this.transactions = transactions;
 		this.listQuery = listQuery;
 		this.categories = categories;
 		this.merchantOverrides = merchantOverrides;
+		this.bulkWriter = bulkWriter;
 	}
 
 	/**
@@ -129,27 +128,29 @@ public class TransactionService {
 	}
 
 	/**
-	 * Saves new transactions for the user. Used by the dev seed endpoint; the real import
-	 * (task 5) will write in bulk with its own duplicate handling.
-	 * @return how many were saved
+	 * Saves new transactions for the user, skipping any the user already has (same dedup hash, see
+	 * {@link DedupHasher}). The write path for both the internal import and the dev seed.
+	 * <p>
+	 * Every category is checked first, so an unknown code is a clean 400 and nothing is written.
+	 * Runs inside the caller's transaction if there is one (the import's), so its rows commit or
+	 * roll back together with the caller's other work.
+	 * @param statementId the statement the rows came from; null for dev seed data
+	 * @return how many rows were actually inserted (the rest were duplicates)
 	 */
 	@Transactional
-	public int addAll(UUID userId, List<NewTransaction> newTransactions) {
+	public int importAll(UUID userId, UUID statementId, List<NewTransaction> newTransactions) {
 		Set<String> codes = new HashSet<>();
 		newTransactions.forEach(t -> codes.add(t.categoryCode()));
 		codes.forEach(this::requireKnownCategory);
 
-		Instant now = Instant.now();
-		// How many identical rows we have already seen in this batch; see dedupHash.
-		Map<String, Integer> seen = new HashMap<>();
-		List<Transaction> entities = newTransactions.stream().map(data -> {
-			String fields = data.date() + "|" + data.amountPaise() + "|" + data.direction() + "|"
-					+ data.description();
-			int occurrence = seen.merge(fields, 1, Integer::sum);
-			return new Transaction(UUID.randomUUID(), userId, data, dedupHash(fields, occurrence), now);
-		}).toList();
-		transactions.saveAll(entities);
-		return entities.size();
+		List<String> hashes = DedupHasher.hashes(userId, newTransactions);
+		return bulkWriter.insertIgnoringDuplicates(userId, statementId, newTransactions, hashes, Instant.now());
+	}
+
+	/** The user's "this merchant is always this category" rules, ordered by merchant key. */
+	@Transactional(readOnly = true)
+	public List<MerchantOverrideView> merchantOverrides(UUID userId) {
+		return merchantOverrides.findAllByUserId(userId);
 	}
 
 	/**
@@ -166,23 +167,6 @@ public class TransactionService {
 	private void requireKnownCategory(String code) {
 		if (!categories.existsById(code)) {
 			throw new ValidationFailedException("Unknown category: " + code);
-		}
-	}
-
-	/**
-	 * A temporary SHA-256 over the transaction's fields, in hex (64 characters, the size of the
-	 * column). The occurrence number keeps two genuinely identical rows apart, such as two equal
-	 * coffees on the same day. Task 5 replaces this with the real DedupHasher.
-	 */
-	private static String dedupHash(String fields, int occurrence) {
-		try {
-			MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-			byte[] hash = sha256.digest((fields + "#" + occurrence).getBytes(StandardCharsets.UTF_8));
-			return HexFormat.of().formatHex(hash);
-		}
-		catch (NoSuchAlgorithmException ex) {
-			// Every Java runtime must provide SHA-256, so this cannot happen.
-			throw new IllegalStateException(ex);
 		}
 	}
 

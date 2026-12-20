@@ -62,7 +62,7 @@ public class DevSeedController {
 		LocalDate to = LocalDate.now(INDIA);
 		LocalDate from = to.minusMonths(3).plusDays(1);
 		List<NewTransaction> data = SyntheticTransactions.generate(from, to, new Random(RANDOM_SEED));
-		int inserted = transactionService.addAll(userId, data);
+		int inserted = transactionService.importAll(userId, null, data);
 		return new SeedResponse(inserted, from, to);
 	}
 

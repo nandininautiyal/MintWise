@@ -3,13 +3,15 @@ package com.mintwise.money.transactions.infra;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
+import com.mintwise.money.transactions.domain.MerchantOverrideView;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * Writes to {@code merchant_overrides}: "always put this merchant in this category".
+ * Reads and writes {@code merchant_overrides}: "always put this merchant in this category".
  * <p>
  * Plain SQL with JdbcClient rather than a JPA entity, because the one thing we need is an
  * upsert, which JPA cannot express. {@code @Repository} makes it a bean and also translates
@@ -45,6 +47,19 @@ public class MerchantOverrideRepository {
 			// The Postgres driver maps OffsetDateTime to TIMESTAMPTZ; it has no mapping for Instant.
 			.param("now", OffsetDateTime.ofInstant(now, ZoneOffset.UTC))
 			.update();
+	}
+
+	/** All of the user's rules, ordered by merchant key so the result is stable. */
+	public List<MerchantOverrideView> findAllByUserId(UUID userId) {
+		return jdbc.sql("""
+				SELECT merchant_key, category_code
+				FROM merchant_overrides
+				WHERE user_id = :userId
+				ORDER BY merchant_key
+				""")
+			.param("userId", userId)
+			.query((rs, rowNum) -> new MerchantOverrideView(rs.getString("merchant_key"), rs.getString("category_code")))
+			.list();
 	}
 
 }
