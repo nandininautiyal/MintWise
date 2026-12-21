@@ -1,4 +1,4 @@
-package com.mintwise.money.config;
+package com.mintwise.money.dev;
 
 import java.time.Duration;
 import java.time.Instant;

@@ -1,4 +1,4 @@
-package com.mintwise.money.config;
+package com.mintwise.money.dev;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

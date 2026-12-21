@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>
  * money-service is an OAuth2 resource server: it never sees passwords, it only checks the JWT
  * in the {@code Authorization: Bearer ...} header. The {@code JwtDecoder} that checks the token
- * comes from the active profile: {@link DevSecurityConfig} in dev, Cognito settings later in
+ * comes from the active profile: {@link com.mintwise.money.dev.DevSecurityConfig} in dev, Cognito settings later in
  * aws. With no decoder at all, the app refuses to start rather than run unprotected.
  */
 @Configuration(proxyBeanMethods = false)

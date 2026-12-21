@@ -12,7 +12,7 @@ import java.time.Instant;
 
 import javax.crypto.spec.SecretKeySpec;
 
-import com.mintwise.money.config.DevSecurityConfig;
+import com.mintwise.money.dev.DevSecurityConfig;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

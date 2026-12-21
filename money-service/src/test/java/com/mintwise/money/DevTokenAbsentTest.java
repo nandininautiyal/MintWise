@@ -3,14 +3,15 @@ package com.mintwise.money;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
 
-import com.mintwise.money.config.DevSecurityConfig;
-import com.mintwise.money.config.DevSeedController;
-import com.mintwise.money.config.DevTokenController;
+import com.mintwise.money.dev.DevSecurityConfig;
+import com.mintwise.money.dev.DevSeedController;
+import com.mintwise.money.dev.DevTokenController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -76,6 +77,22 @@ class DevTokenAbsentTest {
 		givenAValidToken();
 
 		mockMvc.perform(post("/dev/seed-transactions").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token"))
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void openApiDocsNeedATokenLikeAnyOtherUrl() throws Exception {
+		mockMvc.perform(get("/v3/api-docs")).andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void openApiDocsDoNotExistEvenForAnAuthenticatedCaller() throws Exception {
+		givenAValidToken();
+
+		mockMvc.perform(get("/v3/api-docs").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token"))
+			.andExpect(status().isNotFound());
+		mockMvc.perform(get("/swagger-ui/index.html").header(HttpHeaders.AUTHORIZATION, "Bearer valid-token"))
 			.andExpect(status().isNotFound());
 	}
 

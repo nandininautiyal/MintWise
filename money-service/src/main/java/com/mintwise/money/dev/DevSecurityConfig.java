@@ -1,4 +1,4 @@
-package com.mintwise.money.config;
+package com.mintwise.money.dev;
 
 import java.nio.charset.StandardCharsets;
 
@@ -67,13 +67,15 @@ public class DevSecurityConfig {
 	}
 
 	/**
-	 * A small filter chain just for {@code /dev/token}: anyone may call it, because it is the
-	 * "login" of the dev profile. Order 1, so it is tried before the main chain in SecurityConfig.
+	 * A small filter chain for the URLs anyone may call in dev, without a token: {@code /dev/token}
+	 * (the "login" of the dev profile) and the OpenAPI docs (the spec and Swagger UI's own pages;
+	 * the API calls Swagger UI makes still need the token). Order 1, so it is tried before the main
+	 * chain in SecurityConfig. In other profiles this chain doesn't exist, so these URLs need a token.
 	 */
 	@Bean
 	@Order(1)
 	SecurityFilterChain devTokenSecurityFilterChain(HttpSecurity http) {
-		http.securityMatcher("/dev/token")
+		http.securityMatcher("/dev/token", "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
 			.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.csrf(csrf -> csrf.disable());

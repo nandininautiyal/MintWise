@@ -3,10 +3,13 @@ package com.mintwise.money.transactions.api;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.mintwise.money.config.ApiErrors;
 import com.mintwise.money.identity.domain.CurrentUser;
 import com.mintwise.money.transactions.domain.TransactionFilter;
 import com.mintwise.money.transactions.domain.TransactionPage;
 import com.mintwise.money.transactions.domain.TransactionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -24,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * never from the URL or body.
  */
 @RestController
+@Tag(name = "Transactions")
 @RequestMapping("/api/v1/transactions")
 class TransactionController {
 
@@ -47,6 +51,8 @@ class TransactionController {
 	 * that carry constraint annotations ("method validation") and answers 400 when they fail.
 	 * A date that isn't {@code YYYY-MM-DD} also gives 400, because conversion fails.
 	 */
+	@Operation(summary = "List transactions, newest first (keyset pagination)")
+	@ApiErrors({ 400 })
 	@GetMapping
 	PageResponse<TransactionResponse> list(
 			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -60,6 +66,8 @@ class TransactionController {
 	}
 
 	/** {@code PATCH /api/v1/transactions/{id}}: change the category. */
+	@Operation(summary = "Change a transaction's category (send the version you read)")
+	@ApiErrors({ 400, 404, 409 })
 	@PatchMapping("/{id}")
 	TransactionResponse changeCategory(@PathVariable UUID id, @Valid @RequestBody CategoryUpdateRequest request) {
 		return TransactionResponse.from(transactionService.recategorise(currentUser.id(), id, request.toChange()));

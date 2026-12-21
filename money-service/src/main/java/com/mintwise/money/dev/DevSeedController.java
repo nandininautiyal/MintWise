@@ -1,4 +1,4 @@
-package com.mintwise.money.config;
+package com.mintwise.money.dev;
 
 import java.time.LocalDate;
 import java.time.ZoneId;

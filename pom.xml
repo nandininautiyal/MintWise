@@ -29,6 +29,11 @@
 		<!-- spring-boot:run only makes sense for application modules. Skip it everywhere by
 		     default; each Spring Boot app module sets this back to false. -->
 		<spring-boot.run.skip>true</spring-boot.run.skip>
+		<!-- Versions of libraries that Spring Boot does not manage. -->
+		<!-- springdoc 3.2.1 to 3.3.x support Spring Boot 4.2.x (compatibility matrix in springdoc.org/faq.html). -->
+		<springdoc.version>3.3.0</springdoc.version>
+		<!-- ArchUnit reads Java 25 class files since 1.4.1. -->
+		<archunit.version>1.5.1</archunit.version>
 	</properties>
 
 	<!-- dependencyManagement only pins versions; it adds nothing to a module's classpath.
@@ -39,6 +44,16 @@
 				<groupId>com.mintwise</groupId>
 				<artifactId>mintwise-common</artifactId>
 				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
