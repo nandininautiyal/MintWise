@@ -15,6 +15,48 @@
 	<name>mintwise-llm</name>
 	<description>Our interface to chat and embedding models (Ollama locally, Bedrock later). No domain logic.</description>
 
-	<!-- No dependencies yet. Task A1 adds Spring AI's Ollama client and the first implementation. -->
+	<!-- No dependency on mintwise-common: this library only knows about models, not about HTTP errors.
+	     Services map ModelUnavailableException to their own error responses. -->
+	<dependencies>
+		<!-- Spring AI's Ollama clients (OllamaApi, OllamaChatModel, OllamaEmbeddingModel). The plain module,
+		     not the starter: we build the clients ourselves in OllamaLlmConfiguration, from our own
+		     mintwise.llm.* properties. Version from the spring-ai-bom in the root pom. Only this module may
+		     depend on Spring AI (checked by assistant-service's ArchitectureTest). -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-ollama</artifactId>
+		</dependency>
+		<!-- @AutoConfiguration and @ConditionalOnProperty, so a service gets an LlmClient bean just by
+		     having this jar on its classpath (same mechanism as mintwise-common). Version from Boot. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-autoconfigure</artifactId>
+		</dependency>
+
+		<!-- JUnit 5, AssertJ, MockRestServiceServer (Spring's fake HTTP server for RestClient tests). -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- Also package src/test as a second jar ("test-jar"), so other modules' tests can use
+			     FakeLlmClient. It never ends up in a service's production jar. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>test-jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>

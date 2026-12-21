@@ -97,6 +97,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<!-- FakeLlmClient, so tests never need Ollama. From mintwise-llm's test-jar (its src/test). -->
+			<groupId>com.mintwise</groupId>
+			<artifactId>mintwise-llm</artifactId>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<!-- Architecture rules checked against the compiled classes (ArchitectureTest). -->
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>

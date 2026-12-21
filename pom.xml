@@ -36,6 +36,12 @@
 		<springdoc.version>3.3.0</springdoc.version>
 		<!-- ArchUnit reads Java 25 class files since 1.4.1. -->
 		<archunit.version>1.5.1</archunit.version>
+		<!-- Spring AI 2.1.x is built on Spring Boot 4.2.x (docs.spring.io/spring-ai/reference/upgrading/spring-ai-2-1.html).
+		     2.1.1 is built on Boot 4.2.1 (spring.io blog, "Spring AI 2.1.1 and 2.0.4 Available Now", 2026-12-18). -->
+		<spring-ai.version>2.1.1</spring-ai.version>
+		<!-- JUnit tags that the normal build skips. "ollama" tests need a running Ollama with the models
+		     pulled. To run them: .\mvnw.cmd -pl mintwise-llm test "-Dgroups=ollama" "-Dtest.excludedTags=none" -->
+		<test.excludedTags>ollama</test.excludedTags>
 	</properties>
 
 	<!-- dependencyManagement only pins versions; it adds nothing to a module's classpath.
@@ -62,7 +68,36 @@
 				<artifactId>archunit-junit5</artifactId>
 				<version>${archunit.version}</version>
 			</dependency>
+			<!-- FakeLlmClient and other test helpers of mintwise-llm, for other modules' tests. -->
+			<dependency>
+				<groupId>com.mintwise</groupId>
+				<artifactId>mintwise-llm</artifactId>
+				<version>${project.version}</version>
+				<type>test-jar</type>
+			</dependency>
+			<!-- "import" a BOM: pins the versions of all Spring AI artifacts at once, like Spring Boot's
+			     parent does for Spring's own libraries. Only mintwise-llm declares a Spring AI dependency. -->
+			<dependency>
+				<groupId>org.springframework.ai</groupId>
+				<artifactId>spring-ai-bom</artifactId>
+				<version>${spring-ai.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
+
+	<build>
+		<plugins>
+			<!-- Surefire runs the unit and integration tests in "mvnw test". Every module inherits this. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${test.excludedTags}</excludedGroups>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 
 </project>

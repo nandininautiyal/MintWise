@@ -71,7 +71,6 @@ class ArchitectureTest {
 		.areAnnotatedWith(Controller.class)
 		.should()
 		.resideInAnyPackage("..api..", "..dev..")
-		.allowEmptyShould(true) // REMOVE once the first controller exists (A4 ingest endpoints at the latest; see task A3).
 		.because("controllers belong in a feature's api layer, or in dev for dev-only tools");
 
 	@ArchTest

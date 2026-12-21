@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, TestLlmConfiguration.class })
 @SpringBootTest
 @ActiveProfiles({ "dev", "test" })
 class AssistantServiceApplicationTests {
