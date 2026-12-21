@@ -11,6 +11,10 @@ services:
       - '5432:5432'
     volumes:
       - 'pgdata:/var/lib/postgresql/data'
+      # SQL files here run once, only when the pgdata volume is empty. They create the extra
+      # databases: "knowledge" for assistant-service. On an existing volume, create it by hand
+      # (see the comment in the .sql file).
+      - './docker/postgres/init:/docker-entrypoint-initdb.d:ro'
 
 volumes:
   pgdata:

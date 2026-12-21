@@ -21,7 +21,9 @@
 
 	<modules>
 		<module>mintwise-common</module>
+		<module>mintwise-llm</module>
 		<module>money-service</module>
+		<module>assistant-service</module>
 	</modules>
 
 	<properties>
@@ -43,6 +45,11 @@
 			<dependency>
 				<groupId>com.mintwise</groupId>
 				<artifactId>mintwise-common</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.mintwise</groupId>
+				<artifactId>mintwise-llm</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
