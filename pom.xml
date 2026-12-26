@@ -40,8 +40,9 @@
 		     2.1.1 is built on Boot 4.2.1 (spring.io blog, "Spring AI 2.1.1 and 2.0.4 Available Now", 2026-12-18). -->
 		<spring-ai.version>2.1.1</spring-ai.version>
 		<!-- JUnit tags that the normal build skips. "ollama" tests need a running Ollama with the models
-		     pulled. To run them: .\mvnw.cmd -pl mintwise-llm test "-Dgroups=ollama" "-Dtest.excludedTags=none" -->
-		<test.excludedTags>ollama</test.excludedTags>
+		     pulled. To run them: .\mvnw.cmd -pl mintwise-llm test "-Dgroups=ollama" "-Dtest.excludedTags=none"
+		     "benchmark" tests measure model speed for many minutes: see OllamaBenchmark for the command. -->
+		<test.excludedTags>ollama,benchmark</test.excludedTags>
 	</properties>
 
 	<!-- dependencyManagement only pins versions; it adds nothing to a module's classpath.
