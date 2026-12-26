@@ -9,14 +9,14 @@ categories (fixed deposits, index funds, PPF), never named funds, schemes or sto
 promises returns.
 
 This repository is a Maven multi-module project. **money-service is the first of three planned
-services**; the other two are not built yet.
+services**; assistant-service is in progress and ingestion-service is not built yet.
 
 | Module | What it is | Status |
 | --- | --- | --- |
 | `mintwise-common` | Shared library: problem-details errors, correlation IDs, security error handlers | Built |
 | `money-service` | Users, transactions, spending summaries, savings goals (port 8081) | Built (tax engine next) |
 | `ingestion-service` | Reads bank statements, categorises transactions, sends them to money-service (port 8082) | Planned |
-| `assistant-service` | Cited Q&A over official sources (RAG), using money-service's numbers as tools (port 8083) | Planned |
+| `assistant-service` | Cited Q&A over official sources (RAG), using money-service's numbers as tools (port 8083) | In progress (security, `knowledge` database and `LlmClient` with Ollama done) |
 
 ## Features (money-service)
 
@@ -46,10 +46,13 @@ flowchart LR
         db[("PostgreSQL 17 + pgvector<br/>database: money")]
     end
 
-    subgraph planned["Planned"]
-        ingestion["ingestion-service<br/>:8082"]
+    subgraph progress["In progress"]
         assistant["assistant-service<br/>:8083"]
         llm["LLM<br/>Ollama locally"]
+    end
+
+    subgraph planned["Planned"]
+        ingestion["ingestion-service<br/>:8082"]
     end
 
     client -- "REST + JWT" --> money
@@ -172,9 +175,11 @@ Honest state of the project:
   `money-service/src/main/resources/application.properties`. They must be replaced with figures from a
   cited official source before the plans mean anything. Until then, plans that use the defaults
   say so in their list of assumptions. A user's own assumed return works today.
+- **In progress:** assistant-service (cited Q&A over official sources). Done so far: security, the
+  `knowledge` database, and `LlmClient` with an Ollama implementation. It can't answer questions yet.
 - **Next:** the tax engine for tax year 2026-27, comparing the old and new regimes step by step.
 - **Not built yet:** consent records, data export and account deletion; ingestion-service (statement
-  parsing and categorisation); assistant-service (cited Q&A over official sources); a web front end;
+  parsing and categorisation); a web front end;
   an AWS deployment (Cognito for login, Bedrock as a second LLM option).
 - The only way to run the app today is the `dev` profile, which issues its own tokens and is for
   local use only.
