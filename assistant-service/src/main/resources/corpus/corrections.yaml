@@ -1,0 +1,15 @@
+# Repairs of text that the PDF reader scrambles. Applied while parsing, by CorpusReview.
+#
+# Rules:
+# - Only restore what is printed in the PDF. Never change the meaning, and never fix the source itself:
+#   a source that is wrong goes into "exclusions" in sources.yaml.
+# - Compare every entry with the printed page before committing it.
+# - "original" must be found in exactly one paragraph of the unit; otherwise parsing stops.
+mintwise:
+  corpus:
+    corrections:
+      - entry: ITA2025-S19
+        unit: "1"
+        original: "1 Amount = (A × B) 2 where"
+        corrected: "Amount = ½ (A × B) where"
+        reason: "Row 6 (gratuity), PDF page 47: the fraction is printed on three lines, so its 1 and 2 were read as separate numbers. The words above it say the same: half month's salary for each completed year"

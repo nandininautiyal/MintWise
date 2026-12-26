@@ -4,6 +4,8 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.mintwise.assistant.knowledge.domain.Chunker;
+import com.mintwise.assistant.knowledge.domain.TokenEstimator;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -17,17 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
  * adapted. ArchUnit reads the compiled .class files and checks "class A uses class B" rules.
  * <p>
  * Production code only. {@code com.mintwise} covers assistant-service, mintwise-common and mintwise-llm.
- * <p>
- * Not here yet: money-service's "calculators are plain Java" rule. It is added with the first pure
- * classes (Chunker in A3, ReciprocalRankFusion and RelevanceGate in A6).
  */
 @AnalyzeClasses(packages = "com.mintwise", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
 	/**
 	 * allowEmptyShould(true): no api package has classes yet, and ArchUnit fails a rule that matches
-	 * no classes. REMOVE allowEmptyShould once the api/infra packages have classes (task A3), so the
-	 * rule can't pass by checking nothing.
+	 * no classes. REMOVE allowEmptyShould with the first api class (the ingest endpoints of task A4),
+	 * so the rule can't pass by checking nothing.
 	 */
 	@ArchTest
 	static final ArchRule apiDoesNotUseInfra = noClasses().that()
@@ -38,18 +37,22 @@ class ArchitectureTest {
 		.allowEmptyShould(true)
 		.because("controllers call services; only the domain layer talks to repositories");
 
-	/**
-	 * allowEmptyShould(true): no domain package has classes yet. REMOVE allowEmptyShould once the
-	 * domain packages have classes (task A3), so the rule can't pass by checking nothing.
-	 */
 	@ArchTest
 	static final ArchRule domainDoesNotUseApi = noClasses().that()
 		.resideInAPackage("..domain..")
 		.should()
 		.dependOnClassesThat()
 		.resideInAPackage("..api..")
-		.allowEmptyShould(true)
 		.because("business logic must not know about HTTP requests and responses");
+
+	/** ReciprocalRankFusion and RelevanceGate join this list in task A6. */
+	@ArchTest
+	static final ArchRule pureClassesArePlainJava = noClasses().that()
+		.belongToAnyOf(Chunker.class, TokenEstimator.class)
+		.should()
+		.dependOnClassesThat()
+		.resideInAnyPackage("org.springframework..", "org.apache.pdfbox..", "org.jsoup..", "..infra..")
+		.because("pure classes are fast to test and easy to explain without Spring or files");
 
 	/** Each top-level package under com.mintwise.assistant (knowledge, retrieval, config, dev, ...) is one slice. */
 	@ArchTest

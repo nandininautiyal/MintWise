@@ -1,0 +1,471 @@
+# The corpus: which official documents assistant-service reads, and why (docs/lld-assistant.md, Section 5).
+#
+# The files are downloaded by hand into corpus/raw/ (git-ignored), because the site refuses automated
+# requests. sha256 pins the exact file: if a file changes, the app refuses to read it until someone has
+# checked the new version and updated the hash here.
+#
+# Reuse terms: https://www.incometaxindia.gov.in/copyright-policy (free, with acknowledgement).
+#
+# Spring Boot reads this file as configuration (spring.config.import in application.properties) into
+# CorpusProperties. Entry types are explained in CorpusProperties.EntryType.
+#
+# KNOWN GAP, to check later: the Taxation and Other Laws (Amendment) Act, 2026 also amended the 2025 Act,
+# from 1 April 2026 (business connection, certain foreign entities, data centres, company surcharge and
+# Schedule IV). The Act PDF below only includes the Finance Act, 2026, so those changes are missing.
+# Noted on 2026-12-27 by the project owner; not yet compared with the text of the amending Act.
+mintwise:
+  corpus:
+    files:
+      - id: ita-2025
+        name: "ita-2025-as-amended-fa-2026.pdf"
+        title: "Income-tax Act, 2025, as amended by the Finance Act, 2026"
+        url: "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+        sha256: d54a0ed6a91673d1a4fbcef9b5e472c3efe441139fae38f85a5a0c5b2cfc998b
+        downloaded-on: 2026-12-26
+        # Body text is 9 pt. Footnotes (8 pt) quote wording that was replaced, so they must not be read.
+        layout: { min-font-size: 8.5 }
+      - id: finance-act-2026
+        name: "finance-act-2026.pdf"
+        title: "Finance Act, 2026 (No. 4 of 2026)"
+        url: "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+        sha256: f01136356e61b2534328153941a68f13afd06fe8587d347757c89101d9cc564f
+        downloaded-on: 2026-12-26
+        # Cuts off the page header (top) and the notes in the side margins.
+        layout: { top: 60, left: 115, right: 490 }
+      - id: rule-279
+        name: "rule - 279.html"
+        title: "Income-tax Rules, 2026, Rule 279"
+        url: "https://wm.incometaxindia.gov.in/web/guest/w/rule-279-1"
+        sha256: 6405299afbf33faf4c4b26e28708d2915fc60c95bea7734b8d67e305e081c4c5
+        downloaded-on: 2026-12-26
+      - id: faqs-general
+        name: "faqs-general.pdf"
+        title: "General FAQs"
+        url: "https://www.incometaxindia.gov.in/documents/d/guest/general-faqs"
+        sha256: 4d2eda308eb69d57a8283f4389d505a5de5d19fd669da736b5c29379c3f94cbd
+        downloaded-on: 2026-12-26
+      - id: faqs-computation
+        name: "faqs-computation-of-tax.pdf"
+        title: "FAQs on Computation of Tax"
+        url: "https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-computation-of-tax"
+        sha256: 348666bb51f4b46efc3667472930e7aaebdb4d8bcc103ccb2ac347327ba2e8ab
+        downloaded-on: 2026-12-26
+      - id: faqs-transition
+        name: "faqs-transition.pdf"
+        title: "FAQs on Interplay and Transition (updated version)"
+        url: "https://www.incometaxindia.gov.in/documents/81799/11848482/Updated-FQAs-on-Interplay&Transitions.pdf"
+        sha256: cf1d4ad8e7c7bc144dae8102f0418b2b8bbf4e2789e9a10dabf296fe8c43b62a
+        downloaded-on: 2026-12-26
+        # Cuts off page numbers, and skips the fonts used only inside pictures (scrambled infographic text).
+        layout: { bottom: 780, max-font-size: 15, skip-fonts: [Helvetica, HiddenHorzOCR, Times-Bold, Times-Roman, Courier] }
+    entries:
+      - id: ITA2025-S3
+        file: ita-2025
+        page: 26
+        type: SECTION
+        ref: "Section 3"
+        title: "Definition of “tax year”"
+        path: "Income-tax Act, 2025 > Chapter I"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Defines the tax year, the idea every other answer depends on"
+        section: "3"
+      - id: ITA2025-S4
+        file: ita-2025
+        page: 26
+        type: SECTION
+        ref: "Section 4"
+        title: "Charge of Income-tax"
+        path: "Income-tax Act, 2025 > Chapter II"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Says income-tax is charged at the rates a Central Act (the Finance Act) sets"
+        section: "4"
+      - id: ITA2025-S15
+        file: ita-2025
+        page: 41
+        type: SECTION
+        ref: "Section 15"
+        title: "Salaries"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "What salary income is taxed, and when"
+        section: "15"
+      - id: ITA2025-S16
+        file: ita-2025
+        page: 42
+        type: SECTION
+        ref: "Section 16"
+        title: "Income from salary"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "What counts as salary"
+        section: "16"
+      - id: ITA2025-S17
+        file: ita-2025
+        page: 42
+        type: SECTION
+        ref: "Section 17"
+        title: "Perquisite"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Which employer benefits are taxed"
+        section: "17"
+      - id: ITA2025-S18
+        file: ita-2025
+        page: 45
+        type: SECTION
+        ref: "Section 18"
+        title: "Profits in lieu of salary"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Compensation and similar payments taxed as salary"
+        section: "18"
+      - id: ITA2025-S19
+        file: ita-2025
+        page: 46
+        type: SECTION
+        ref: "Section 19"
+        title: "Deductions from salaries"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Standard deduction, gratuity, pension commutation, leave encashment"
+        section: "19"
+        check-by-eye: ["Standard deduction"]
+      - id: ITA2025-S20
+        file: ita-2025
+        page: 52
+        type: SECTION
+        ref: "Section 20"
+        title: "Income from house property"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "When a house gives taxable income"
+        section: "20"
+      - id: ITA2025-S21
+        file: ita-2025
+        page: 52
+        type: SECTION
+        ref: "Section 21"
+        title: "Determination of annual value"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Self-occupied and let-out houses; needed to read section 22"
+        section: "21"
+      - id: ITA2025-S22
+        file: ita-2025
+        page: 53
+        type: SECTION
+        ref: "Section 22"
+        title: "Deductions from income from house property"
+        path: "Income-tax Act, 2025 > Chapter IV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Home-loan interest deduction and its limits"
+        section: "22"
+      - id: ITA2025-S123
+        file: ita-2025
+        page: 185
+        type: SECTION
+        ref: "Section 123"
+        title: "Deduction for life insurance premia, deferred annuity, contributions to provident fund, etc"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "The old 80C: up to 150000 for investments listed in Schedule XV"
+        section: "123"
+      - id: ITA2025-S124
+        file: ita-2025
+        page: 185
+        type: SECTION
+        ref: "Section 124"
+        title: "Deduction in respect of employer and assessee contribution to pension scheme of Central Government"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "NPS contributions by the employee and the employer"
+        section: "124"
+      - id: ITA2025-S126
+        file: ita-2025
+        page: 187
+        type: SECTION
+        ref: "Section 126"
+        title: "Deduction in respect of health insurance premia"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Health insurance and check-ups (old 80D)"
+        section: "126"
+      - id: ITA2025-S129
+        file: ita-2025
+        page: 191
+        type: SECTION
+        ref: "Section 129"
+        title: "Deduction in respect of interest on loan taken for higher education"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Education-loan interest (old 80E)"
+        section: "129"
+      - id: ITA2025-S130
+        file: ita-2025
+        page: 192
+        type: SECTION
+        ref: "Section 130"
+        title: "Deduction in respect of interest on loan taken for residential house property"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Extra home-loan interest deduction (old 80EE)"
+        section: "130"
+      - id: ITA2025-S131
+        file: ita-2025
+        page: 193
+        type: SECTION
+        ref: "Section 131"
+        title: "Deduction in respect of interest on loan taken for certain house property"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Extra home-loan interest deduction (old 80EEA)"
+        section: "131"
+      - id: ITA2025-S133
+        file: ita-2025
+        page: 194
+        type: SECTION
+        ref: "Section 133"
+        title: "Deduction in respect of donations to certain funds, charitable institutions, etc"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Donations (old 80G)"
+        section: "133"
+      - id: ITA2025-S134
+        file: ita-2025
+        page: 197
+        type: SECTION
+        ref: "Section 134"
+        title: "Deductions in respect of rents paid"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Rent paid by people who get no HRA (old 80GG)"
+        section: "134"
+      - id: ITA2025-S153
+        file: ita-2025
+        page: 215
+        type: SECTION
+        ref: "Section 153"
+        title: "Deduction for interest on deposits"
+        path: "Income-tax Act, 2025 > Chapter VIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Savings and deposit interest (old 80TTA and 80TTB)"
+        section: "153"
+      - id: ITA2025-S156
+        file: ita-2025
+        page: 216
+        type: SECTION
+        ref: "Section 156"
+        title: "Rebate of income-tax in case of certain individuals"
+        path: "Income-tax Act, 2025 > Chapter IX"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "The rebate that makes tax nil up to the income limits (old 87A)"
+        section: "156"
+        check-by-eye: ["₹ 12500", "₹ 60000", "twelve lakh rupees"]
+      - id: ITA2025-S157
+        file: ita-2025
+        page: 217
+        type: SECTION
+        ref: "Section 157"
+        title: "Relief when salary, etc., is paid in arrears or in advance"
+        path: "Income-tax Act, 2025 > Chapter IX"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Relief on salary arrears (old section 89)"
+        section: "157"
+      - id: ITA2025-S202
+        file: ita-2025
+        page: 264
+        type: SECTION
+        ref: "Section 202"
+        title: "New tax regime for individuals, Hindu undivided family and others"
+        path: "Income-tax Act, 2025 > Chapter XIII"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "New-regime slabs, what the new regime disallows, and how to opt out"
+        section: "202"
+      - id: ITA2025-S263
+        file: ita-2025
+        page: 340
+        type: SECTION
+        ref: "Section 263"
+        title: "Return of income"
+        path: "Income-tax Act, 2025 > Chapter XV"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Who must file a return, by when, and belated or revised returns"
+        section: "263"
+      - id: ITA2025-S392
+        file: ita-2025
+        page: 465
+        type: SECTION
+        ref: "Section 392"
+        title: "Salary and accumulated balance due to an employee"
+        path: "Income-tax Act, 2025 > Chapter XIX"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "How employers deduct tax from salary"
+        section: "392"
+      - id: ITA2025-SCH3
+        file: ita-2025
+        page: 599
+        type: SCHEDULE_ROWS
+        ref: "Schedule III"
+        title: "Income not to be included in total income of eligible persons"
+        path: "Income-tax Act, 2025"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "HRA (row 11), leave travel, tax-paid perquisites and special allowances"
+        start: "SCHEDULE III"
+        end: "SCHEDULE IV"
+        keep: ["8", "10", "11", "12", "13"]
+      - id: ITA2025-SCH15
+        file: ita-2025
+        page: 673
+        type: SCHEDULE
+        ref: "Schedule XV"
+        title: "Deduction in respect of life insurance premia, contribution to provident fund, etc"
+        path: "Income-tax Act, 2025"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "The list of investments that section 123 allows"
+        start: "SCHEDULE XV"
+        end: "SCHEDULE XVI"
+      - id: FA2026-S3
+        file: finance-act-2026
+        page: 9
+        type: SECTION
+        ref: "Section 3"
+        title: "Rates of income-tax under the Income-tax Act, 2025"
+        path: "Finance Act, 2026"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Basic exemption limits, new-regime surcharge (row 10), marginal relief and the 4% cess. Section 2 is left out: it is for the 1961 Act"
+        start: "3. (1) Subject to"
+        end: "CHAPTER III"
+        keep: ["1", "2", "4", "5", "15"]
+        keep-rows:
+          - { unit: "4", rows: ["10"] }
+          - { unit: "5", rows: ["6"] }
+      - id: FA2026-SCH1B
+        file: finance-act-2026
+        page: 84
+        type: RATE_SCHEDULE
+        ref: "First Schedule, Part I-B"
+        title: "Income-tax under the Income-tax Act, 2025"
+        path: "Finance Act, 2026"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Old-regime slabs by age, and the old-regime surcharge. Part I-A is left out: it is for the 1961 Act"
+        start: "B.––"
+        end: "PART II"
+        keep: ["Paragraph A(I)", "Paragraph A(II)", "Paragraph A(III)", "Paragraph F"]
+        keep-rows:
+          - { unit: "Paragraph F", rows: ["1"] }
+      - id: RULE-279
+        file: rule-279
+        type: HTML_RULE
+        ref: "Rule 279"
+        title: "Limits for the purposes of Schedule III [Table: Sl. No. 11] to the Act"
+        path: "Income-tax Rules, 2026"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "HRA limits: the percentages and the cities"
+      - id: FAQ-GENERAL
+        file: faqs-general
+        page: 1
+        type: FAQ
+        ref: "General FAQs"
+        title: "General FAQs"
+        path: "Income Tax Department FAQs"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Plain-language basics"
+        start: "Q1."
+      - id: FAQ-COMPUTATION
+        file: faqs-computation
+        page: 1
+        type: FAQ
+        ref: "FAQs on Computation of Tax"
+        title: "FAQs on Computation of Tax"
+        path: "Income Tax Department FAQs"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Plain-language steps from income to tax payable"
+        start: "Q1."
+      - id: FAQ-TRANSITION
+        file: faqs-transition
+        page: 7
+        type: FAQ
+        ref: "Transition FAQs"
+        title: "Interplay and transition from the 1961 Act to the 2025 Act"
+        path: "Income Tax Department FAQs"
+        law: ITA_2025
+        tax-year: "2026-27"
+        why: "Tax year versus assessment year, and which Act applies when"
+        start: "TOPIC 1"
+        # Only what a salaried person needs: which Act applies to which year, their return, TDS credit, refunds,
+        # house-property losses, old section numbers, and the tax regime. The rest is about businesses,
+        # deductors, appeals, reassessment and non-residents.
+        keep: ["Q1.2", "Q1.7", "Q1.9", "Q1.11", "Q1.12", "Q1.14", "Q1.17", "Q1.18", "Q1.22",
+               "Q2.22", "Q2.23", "Q2.24", "Q2.27", "Q2.30",
+               "Q3.5", "Q3.8", "Q3.9", "Q3.10", "Q3.17", "Q3.20", "Q3.26",
+               "Q4.18", "Q4.22",
+               "Q6.1", "Q6.15", "Q6.22", "Q6.24", "Q6.25", "Q6.26", "Q6.27", "Q6.28", "Q6.29",
+               "Q8.3", "Q8.10", "Q8.11",
+               "Q10.1", "Q10.2"]
+        # Answers that come only from the 1961 Act. Questions about how the two Acts fit together keep the
+        # entry's tag. tax-year is the year the income was earned: 2025-26 is assessment year 2026-27.
+        law-overrides:
+          - { unit: "Q2.22", law: ITA_1961, tax-year: "2025-26" }
+          - { unit: "Q3.5", law: ITA_1961, tax-year: "2025-26" }
+          - { unit: "Q3.8", law: ITA_1961, tax-year: "2025-26" }
+          - { unit: "Q3.9", law: ITA_1961, tax-year: "2025-26" }
+          # About assessment year 2025-26 and before, so not income of 2025-26: no single tax year.
+          - { unit: "Q3.10", law: ITA_1961 }
+          - { unit: "Q4.22", law: ITA_1961, tax-year: "2025-26" }
+          - { unit: "Q6.25", law: ITA_1961, tax-year: "2025-26" }
+          - { unit: "Q6.26", law: ITA_1961, tax-year: "2025-26" }
+    # Units that are left out because the source is wrong or out of date there. We exclude, we don't edit.
+    # The rule: where an FAQ conflicts with the Act or the Finance Act, the law wins.
+    exclusions:
+      - entry: FAQ-COMPUTATION
+        unit: "Q7"
+        reason: "Cites the 1961 Act's section 80G; the 2025 Act's equivalent is section 133"
+      - entry: FAQ-COMPUTATION
+        unit: "Q15"
+        reason: "Contradicts the Finance Act, 2026: says co-operative societies pay 12% surcharge above Rs 1 crore; the Act says above 10 crore"
+      - entry: FAQ-COMPUTATION
+        unit: "Q16"
+        reason: "Contradicts the Finance Act, 2026: one example says 10% surcharge above Rs 1 crore; the Act says 15%"
+      - entry: FAQ-TRANSITION
+        unit: "Q3.3"
+        reason: "Quotes due dates 'proposed as per Finance Bill, 2026'; section 263(1) has the enacted ones"
+      - entry: FAQ-TRANSITION
+        unit: "Q3.4"
+        reason: "Quotes due dates 'as proposed in Finance Bill, 2026'; section 263(1) has the enacted ones"
+      - entry: FAQ-TRANSITION
+        unit: "Q3.7"
+        reason: "Quotes the last date for a revised return 'as proposed in the Finance Bill, 2026'"
+      - entry: FAQ-TRANSITION
+        unit: "Q3.13"
+        reason: "Quotes time limits 'as proposed in the Finance Bill, 2026'; section 263(4) to (6) has the enacted ones"

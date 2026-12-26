@@ -39,6 +39,9 @@
 		<!-- Spring AI 2.1.x is built on Spring Boot 4.2.x (docs.spring.io/spring-ai/reference/upgrading/spring-ai-2-1.html).
 		     2.1.1 is built on Boot 4.2.1 (spring.io blog, "Spring AI 2.1.1 and 2.0.4 Available Now", 2026-12-18). -->
 		<spring-ai.version>2.1.1</spring-ai.version>
+		<!-- PDFBox reads the text of the tax-law PDFs; jsoup reads the one saved HTML page. -->
+		<pdfbox.version>3.0.8</pdfbox.version>
+		<jsoup.version>1.24.1</jsoup.version>
 		<!-- JUnit tags that the normal build skips. "ollama" tests need a running Ollama with the models
 		     pulled. To run them: .\mvnw.cmd -pl mintwise-llm test "-Dgroups=ollama" "-Dtest.excludedTags=none"
 		     "benchmark" tests measure model speed for many minutes: see OllamaBenchmark for the command. -->
@@ -68,6 +71,16 @@
 				<groupId>com.tngtech.archunit</groupId>
 				<artifactId>archunit-junit5</artifactId>
 				<version>${archunit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.pdfbox</groupId>
+				<artifactId>pdfbox</artifactId>
+				<version>${pdfbox.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jsoup</groupId>
+				<artifactId>jsoup</artifactId>
+				<version>${jsoup.version}</version>
 			</dependency>
 			<!-- FakeLlmClient and other test helpers of mintwise-llm, for other modules' tests. -->
 			<dependency>

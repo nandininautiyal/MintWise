@@ -1,2 +1,4 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# Its SHA-256 is checked in a test, so Git must not change the line endings.
+/assistant-service/src/test/resources/corpus/* -text
