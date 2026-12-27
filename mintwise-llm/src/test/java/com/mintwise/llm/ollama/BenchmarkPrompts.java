@@ -14,7 +14,7 @@ import com.mintwise.llm.ChatPrompt;
  */
 final class BenchmarkPrompts {
 
-	/** The v1 draft from Section 9, word for word. */
+	/** The Section 9 draft as it was when task A2 was measured. Section 9 now asks for about 120 words. */
 	static final String SYSTEM_PROMPT = """
 			You answer questions about Indian income tax for tax year 2026-27 under the
 			Income-tax Act, 2025, using ONLY the numbered sources below.
@@ -35,7 +35,7 @@ final class BenchmarkPrompts {
 	private record Source(String ref, String text) {
 	}
 
-	/** Each about 300 tokens: 4 of them are the 1,200 source tokens that Section 6 allows. */
+	/** Each about 250 tokens: 3 of them are the 750 source tokens that Section 6 allows. */
 	private static final List<Source> SOURCES = List.of(new Source("Section 901(1)", """
 			Deductions from salaries. The income chargeable under the head "Salaries" shall be computed \
 			after making the deductions specified in this section. (a) An assessee whose income is computed \
