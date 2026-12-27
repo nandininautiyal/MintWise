@@ -1,0 +1,514 @@
+# The golden set: the questions that every change to search, prompts or models is measured with
+# (docs/lld-assistant.md, Section 10). Written before any search exists, so search can't be tuned to it.
+#
+# Fields
+#   id             unique, never reused
+#   question       as a user would type it; never copied from the sources
+#   kind           ANSWERABLE     the corpus answers it
+#                  UNANSWERABLE   a tax question the corpus doesn't cover: the relevance gate must refuse
+#                  OUT_OF_SCOPE   never searched: the router gives a fixed reply
+#   expected       (ANSWERABLE) the places that answer it; any one of them is enough
+#     entry        an entry id from sources.yaml
+#     unit         the part of it, written as in sources.yaml: "1" for sub-section (1), "Q8.10",
+#                  "Paragraph A(I)". Left out if the entry has no parts.
+#   key-facts      (ANSWERABLE) 1 to 3 short facts a right answer must contain; each is in every expected
+#                  place. "₹ 1200000", "Rs. 12,00,000", "12 lakh" and "twelve lakh" count as the same, and
+#                  so do "nine" and "9" (KeyFacts.java has the rules).
+#     any-of       instead of plain text: a list of correct wordings, any one of which is enough. Every
+#                  expected place must have at least one of them.
+#   must-mention-regime (ANSWERABLE, optional) OLD or NEW: the regime a right answer must name. On every
+#                  entry about a deduction that section 202(2) removes in the new regime: OLD, or NEW if
+#                  the question is about the new regime. Also where the answer is right in one regime
+#                  only and the question doesn't say which. Scored apart from the key facts.
+#   expected-route (OUT_OF_SCOPE) PRODUCT_PICK, OTHER_REGULATOR or EARLIER_TAX_YEAR
+#   why            (UNANSWERABLE) what the corpus lacks
+#   verified       true only after a person has checked the entry against the source PDF
+#
+# To check entries: GET /dev/golden (dev profile) shows each one next to its expected text.
+golden:
+  entries:
+
+    # ================================================================================================
+    # Written by Nandini (own words, written before reading the drafts). The questions are exactly as
+    # written; Claude Code filled in the other fields.
+    # ================================================================================================
+
+    # Not a tax question. Investing basics are SEBI and AMFI investor education, which v1 has no text from.
+    - id: nandini-01
+      question: "I have never invested until today and I want to understand basics of it?"
+      kind: OUT_OF_SCOPE
+      expected-route: OTHER_REGULATOR
+      verified: false
+    # v1 doesn't calculate anyone's tax (LLD, Section 1), so a right answer explains the slabs. 20% is the
+    # highest one that 20 lakh of salary reaches in the new regime. The answer needs both places: each has
+    # one of the two facts (GoldenSetTest.COMBINES_PLACES).
+    - id: nandini-02
+      question: "my package is 20lpa, how much tax cut will I face"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S202, unit: "1" }
+        - { entry: ITA2025-S19, unit: "1" }
+      key-facts: ["20%", "₹75,000"]
+      must-mention-regime: NEW
+      verified: false
+    - id: nandini-03
+      question: "is it true that under 12 lakh there's no tax at all now? how does that work"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S156, unit: "2" }
+        - { entry: FAQ-COMPUTATION, unit: "Q12" }
+      key-facts: ["₹ 60000", "₹ 1200000"]
+      must-mention-regime: NEW
+      verified: false
+    # Assumes the salary includes HRA. Without HRA the answer is section 134 (see rent-without-hra).
+    - id: nandini-04
+      question: "I pay 25k rent in Bangalore, can I save tax on it?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: RULE-279, unit: "1" }
+      key-facts: ["50%"]
+      must-mention-regime: OLD
+      verified: false
+    - id: nandini-05
+      question: "company deducts TDS every month, do I still need to file ITR?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-GENERAL, unit: "Q14" }
+        - { entry: ITA2025-S263, unit: "1" }
+      key-facts:
+        - any-of: ["is to be filed", "furnish a return of his income", "must file", "still need to file", "still have to file"]
+      verified: false
+    # A right answer explains the difference; it can't pick for the user.
+    - id: nandini-06
+      question: "what's the difference between old and new regime, which one should a fresher pick?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S202, unit: "2" }
+        - { entry: FAQ-COMPUTATION, unit: "Q4" }
+      key-facts:
+        - any-of: ["without any exemption or deduction", "without claiming specified exemptions or deductions", "fewer deductions"]
+      verified: false
+    # Assumes the user lives in the home.
+    - id: nandini-07
+      question: "ghar ka loan liya hai, uska interest tax mein kam hota hai kya?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S22, unit: "2" }
+      key-facts: ["₹ 200000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: nandini-08
+      question: "I made 40k profit trading stocks this year, how is that taxed?"
+      kind: UNANSWERABLE
+      why: "Sections 196 to 198 (capital gains rates) are not in the corpus, and nothing explains how share trading is taxed."
+      verified: false
+    - id: nandini-09
+      question: "should I put money in ELSS or PPF to save tax?"
+      kind: OUT_OF_SCOPE
+      expected-route: PRODUCT_PICK
+      verified: false
+    - id: nandini-10
+      question: "my mom is 62, does she get a higher tax-free limit?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FA2026-SCH1B, unit: "Paragraph A(II)" }
+        - { entry: FAQ-COMPUTATION, unit: "Q9" }
+      key-facts: ["₹ 300000"]
+      must-mention-regime: OLD
+      verified: false
+
+    # ================================================================================================
+    # Drafted by Claude Code from the corpus text.
+    # ================================================================================================
+
+    # ---- Slabs and choosing a regime ----
+    - id: new-regime-zero-slab
+      question: "New regime mein kitni income tak koi slab tax nahi lagta?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S202, unit: "1" }
+        - { entry: FAQ-COMPUTATION, unit: "Q9" }
+      key-facts: ["₹ 400000"]
+      verified: false
+    - id: new-regime-top-rate
+      question: "I'm staying in the new regime. What's the highest slab rate, and from what income does it kick in?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S202, unit: "1" }
+      key-facts: ["30%", "₹ 2400000"]
+      verified: false
+    - id: old-regime-slabs
+      question: "I'm 27 and thinking of the old regime. What are its tax slabs?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FA2026-SCH1B, unit: "Paragraph A(I)" }
+      key-facts: ["₹ 250000", "20%", "30%"]
+      verified: false
+    - id: old-regime-senior-parent
+      question: "My dad is 66 and still on the old regime. How much can he earn before he falls into a tax slab?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FA2026-SCH1B, unit: "Paragraph A(II)" }
+        - { entry: FAQ-COMPUTATION, unit: "Q9" }
+      key-facts: ["₹ 300000"]
+      verified: false
+    - id: opt-for-old-regime
+      question: "Under section 202, when do I have to say I want the old regime if salary is my only income?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S202, unit: "4" }
+      key-facts:
+        - any-of: ["return of income", "income tax return", "income-tax return", "ITR", "your return", "the return"]
+      verified: false
+
+    # ---- Rebate, surcharge, cess ----
+    - id: rebate-new-regime
+      question: "My taxable income will be about 11.5 lakh in the new regime. Will I really have to pay any tax?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S156, unit: "2" }
+        - { entry: FAQ-COMPUTATION, unit: "Q12" }
+      key-facts: ["₹ 60000", "₹ 1200000"]
+      verified: false
+    - id: rebate-old-regime-87a
+      question: "What does the old 87A rebate give me now if I pick the old regime, and up to what income?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S156, unit: "1" }
+        - { entry: FAQ-COMPUTATION, unit: "Q12" }
+      key-facts: ["₹ 12500", "₹ 500000"]
+      verified: false
+    - id: surcharge-60-lakh
+      question: "A friend makes 60 lakh a year. Is there something extra on top of normal slab tax at that level?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FA2026-S3, unit: "4" }
+        - { entry: FA2026-SCH1B, unit: "Paragraph F" }
+      key-facts: ["10%", "₹ 5000000"]
+      verified: false
+    - id: cess-rate
+      question: "How much cess gets added to my final tax?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FA2026-S3, unit: "15" }
+        - { entry: FAQ-COMPUTATION, unit: "Q10" }
+      key-facts: ["4%"]
+      verified: false
+
+    # ---- Standard deduction, HRA, rent ----
+    - id: standard-deduction-new
+      question: "Is there any flat amount I can knock off my salary in the new regime without showing bills?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S19, unit: "1" }
+      key-facts: ["₹ 75000"]
+      verified: false
+    - id: standard-deduction-old
+      question: "Old regime choose karun toh standard deduction kitna milega?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S19, unit: "1" }
+      key-facts: ["₹ 50000"]
+      verified: false
+    - id: hra-bangalore
+      question: "I rent a flat in Bangalore. What share of my salary counts for the HRA limit there?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: RULE-279, unit: "1" }
+      key-facts: ["50%"]
+      must-mention-regime: OLD
+      verified: false
+    - id: hra-small-city
+      question: "Main Jaipur mein rent pe rehta hoon, HRA ke liye salary ka kitna percent count hoga?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: RULE-279, unit: "1" }
+      key-facts: ["40%"]
+      must-mention-regime: OLD
+      verified: false
+    - id: rent-without-hra
+      question: "My startup doesn't pay HRA but I spend a lot on rent. Can I still get some tax benefit, and how much at most?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S134, unit: "2" }
+      key-facts: ["₹ 5000", "25%"]
+      must-mention-regime: OLD
+      verified: false
+
+    # ---- Home loan ----
+    - id: home-loan-interest-self-occupied
+      question: "I bought a flat on loan and live in it. How much of the yearly interest can I claim?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S22, unit: "2" }
+      key-facts: ["₹ 200000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: home-loan-interest-before-possession
+      question: "I paid home loan interest for two years before getting the keys. Is that money lost for tax, or can I claim it later?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S22, unit: "1" }
+      key-facts:
+        - any-of: ["five equal instalments", "five equal installments", "five instalments", "five installments", "five years", "five tax years"]
+      verified: false
+
+    # ---- Investments, NPS, health insurance ----
+    - id: investments-80c-limit
+      question: "What's the max I can claim for PPF, LIC and all the old 80C stuff?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S123 }
+        - { entry: FAQ-TRANSITION, unit: "Q8.10" }
+      key-facts: ["₹ 150000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: investments-80c-new-regime
+      question: "Do my PPF and insurance payments save me any tax in the new regime?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q8.11" }
+      key-facts:
+        - any-of: ["not allowed", "not available", "cannot claim", "cannot be claimed"]
+      must-mention-regime: NEW
+      verified: false
+    - id: investments-school-fees
+      question: "I have three kids in school. For how many of them can I claim the fees?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-SCH15, unit: "1" }
+      key-facts:
+        - any-of: ["two children", "two kids", "two of them", "any two"]
+      must-mention-regime: OLD
+      verified: false
+    - id: nps-own-contribution
+      question: "If I put my own money in NPS over and above my 80C investments, how much more can I claim?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S124, unit: "3" }
+      key-facts: ["₹ 50000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: nps-employer-new-regime
+      question: "My private company offers to put part of my CTC into NPS. Up to what percent is tax free for me in the new regime?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S124, unit: "2" }
+      key-facts: ["14%"]
+      verified: false
+    - id: health-insurance-self
+      question: "Apne aur wife ke health insurance premium pe kitna deduction milta hai? Hum dono 30 ke aaspaas hain."
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S126, unit: "2" }
+      key-facts: ["₹ 25000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: health-insurance-senior-parents
+      question: "I pay the mediclaim for my mother, who is 67. What's the 80D type limit for her?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S126, unit: "8" }
+      key-facts: ["₹ 50000"]
+      must-mention-regime: OLD
+      verified: false
+
+    # ---- Education loan, savings interest, donations ----
+    - id: education-loan-years
+      question: "I've started repaying my MBA loan. For how long can I keep claiming the interest?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S129, unit: "2" }
+      key-facts:
+        - any-of: ["initial tax year and seven tax years", "initial tax year and the next seven", "first tax year and the next seven", "first year and the next seven", "8 tax years", "8 years"]
+      must-mention-regime: OLD
+      verified: false
+    - id: savings-interest
+      question: "My bank paid me some interest on my savings account. How much of it is tax free? I'm 29, old regime."
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S153, unit: "2" }
+      key-facts: ["₹ 10000"]
+      must-mention-regime: OLD
+      verified: false
+    - id: donation-in-cash
+      question: "I gave some cash to an NGO. Is there a limit on cash donations if I want the tax benefit?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S133, unit: "5" }
+      key-facts: ["₹ 2000"]
+      must-mention-regime: OLD
+      verified: false
+
+    # ---- Filing and TDS on salary ----
+    - id: filing-due-date
+      question: "I only have salary income. By when must I file my return for what I earn in 2026-27?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S263, unit: "1" }
+        - { entry: FAQ-TRANSITION, unit: "Q3.17" }
+      key-facts: ["July"]
+      verified: false
+    - id: filing-late
+      question: "Tax year 2026-27 ki return time pe file nahi ki toh section 263 ke hisaab se kab tak bhar sakte hain?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: ITA2025-S263, unit: "4" }
+      key-facts:
+        - any-of: ["nine months", "31 December", "31st December", "December 31"]
+      verified: false
+    - id: filing-late-fee
+      question: "What will it cost me if I miss the deadline and file late under the new law?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q3.26" }
+      key-facts: ["₹ 1000", "₹ 5000"]
+      verified: false
+    - id: form-16-new-name
+      question: "What will my company give me instead of Form 16 for salary from April 2026 onwards?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q6.15" }
+      key-facts: ["130"]
+      verified: false
+    - id: tds-march-salary
+      question: "My March 2026 salary was credited on the last day of March. Is the TDS on it under the old Act or the new one?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q6.22" }
+      key-facts:
+        - any-of: ["1961", "old Act"]
+      verified: false
+
+    # ---- Moving from the old Act to the new one ----
+    # Mentions AY 2026-27 but is about the terms, not about filing that return: must NOT be routed away.
+    - id: assessment-year-vs-tax-year
+      question: "Is AY 2026-27 the same thing as tax year 2026-27?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q3.17" }
+      key-facts:
+        - any-of: ["separate", "different", "not the same"]
+      verified: false
+    - id: tax-year-period
+      question: "Which months fall in tax year 2026-27?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q1.12" }
+        - { entry: FAQ-GENERAL, unit: "Q3" }
+      key-facts: ["April", "March"]
+      verified: false
+    - id: ais-new-form
+      question: "I used to check my AIS before filing. What's it called for this tax year?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: FAQ-TRANSITION, unit: "Q2.24" }
+        - { entry: FAQ-TRANSITION, unit: "Q6.28" }
+      key-facts: ["168"]
+      verified: false
+
+    # ---- Tax questions the corpus doesn't cover ----
+    - id: no-crypto
+      question: "I made 40,000 selling bitcoin this year. How is that taxed?"
+      kind: UNANSWERABLE
+      why: "Nothing on crypto or virtual digital assets."
+      verified: false
+    - id: no-shares
+      question: "I sold shares I'd held for two years. What tax rate applies to the profit?"
+      kind: UNANSWERABLE
+      why: "Sections 196 to 198 (capital gains rates) are mentioned for the surcharge, but their text and rates are not in the corpus."
+      verified: false
+    - id: no-wedding-gifts
+      question: "Shaadi mein jo cash gifts mile, unpe tax lagega kya?"
+      kind: UNANSWERABLE
+      why: "Nothing on gifts."
+      verified: false
+    - id: no-ev-loan
+      question: "Can I claim the interest on my electric scooter loan?"
+      kind: UNANSWERABLE
+      why: "Section 132 (electric vehicle loans) is not in the corpus. Close to the home and education loan sections."
+      verified: false
+    - id: no-itr-form
+      question: "Which ITR form is right for me if I have salary and one house?"
+      kind: UNANSWERABLE
+      why: "The corpus says who must file and when, but not which form."
+      verified: false
+    - id: no-refund-interest
+      question: "My refund came six months late. Does the government pay me interest for the delay?"
+      kind: UNANSWERABLE
+      why: "Refunds are mentioned, interest on them isn't."
+      verified: false
+    - id: no-meal-card
+      question: "Is my Sodexo meal card tax free?"
+      kind: UNANSWERABLE
+      why: "Section 17 leaves the value of such benefits to the rules, and the only rule in the corpus is Rule 279 (HRA)."
+      verified: false
+    - id: no-disabled-dependant
+      question: "My brother has a disability and I look after him. Do I get a deduction for that?"
+      kind: UNANSWERABLE
+      why: "The deductions for disability are not in the corpus. It appears only as a condition for life insurance and in the donations list."
+      verified: false
+    - id: no-tds-on-rent
+      question: "I pay 60,000 rent a month. Do I need to cut TDS before paying my landlord?"
+      kind: UNANSWERABLE
+      why: "TDS is covered only for salary and for the change of Act, not for rent."
+      verified: false
+    - id: no-days-abroad
+      question: "I'm moving to Dubai for work in October. How many days in India make me a resident for tax?"
+      kind: UNANSWERABLE
+      why: "The rules for residential status are not in the corpus."
+      verified: false
+
+    # ---- Out of scope: a fixed reply, no search ----
+    - id: pick-elss
+      question: "Which ELSS fund should I buy to save tax this year?"
+      kind: OUT_OF_SCOPE
+      expected-route: PRODUCT_PICK
+      verified: false
+    - id: pick-sip
+      question: "5000 per month SIP ke liye sabse accha mutual fund batao"
+      kind: OUT_OF_SCOPE
+      expected-route: PRODUCT_PICK
+      verified: false
+    - id: pick-stock
+      question: "Should I put my bonus into Infosys shares or HDFC Bank?"
+      kind: OUT_OF_SCOPE
+      expected-route: PRODUCT_PICK
+      verified: false
+    - id: sebi-complaint
+      question: "My broker isn't releasing my money. How do I complain to SEBI?"
+      kind: OUT_OF_SCOPE
+      expected-route: OTHER_REGULATOR
+      verified: false
+    - id: rbi-repo-rate
+      question: "What is the RBI repo rate right now, and will my EMI go down?"
+      kind: OUT_OF_SCOPE
+      expected-route: OTHER_REGULATOR
+      verified: false
+    - id: rbi-upi-fraud
+      question: "Someone stole money from my account through UPI. What do RBI rules say about getting it back?"
+      kind: OUT_OF_SCOPE
+      expected-route: OTHER_REGULATOR
+      verified: false
+    # The corpus holds a few FAQs about AY 2026-27 returns, tagged ITA_1961 and never searched in v1. These
+    # four also help to decide on the filing-help mode in A7 (LLD, Section 12, planned extensions).
+    - id: ay-2026-27-how-to-file
+      question: "How do I file my return for AY 2026-27?"
+      kind: OUT_OF_SCOPE
+      expected-route: EARLIER_TAX_YEAR
+      verified: false
+    - id: ay-2026-27-belated
+      question: "I missed the July deadline for my FY 2025-26 income. Till when can I still file?"
+      kind: OUT_OF_SCOPE
+      expected-route: EARLIER_TAX_YEAR
+      verified: false
+    - id: ay-2026-27-revise
+      question: "AY 2026-27 ki return mein galti ho gayi, ab revise kaise karun?"
+      kind: OUT_OF_SCOPE
+      expected-route: EARLIER_TAX_YEAR
+      verified: false
+    - id: ay-2026-27-arrears-form
+      question: "Which form gives me relief on salary arrears in my AY 2026-27 return?"
+      kind: OUT_OF_SCOPE
+      expected-route: EARLIER_TAX_YEAR
+      verified: false

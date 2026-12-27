@@ -23,6 +23,11 @@ public class CorpusService {
 		return reader.readAll().stream().flatMap(document -> chunker.chunk(document.text()).stream()).toList();
 	}
 
+	/** The documents of every source we may reuse. */
+	public List<SourceDocument> documents() {
+		return reader.readAll();
+	}
+
 	public Optional<Source> source(String sourceId) {
 		return reader.source(sourceId);
 	}

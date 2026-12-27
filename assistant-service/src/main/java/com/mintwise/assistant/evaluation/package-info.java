@@ -1,6 +1,6 @@
 /**
  * Offline evaluation: golden-set runner and retrieval/answer metrics (domain / infra).
  * <p>
- * Empty in task A0; see docs/lld-assistant.md, Section 3, for what goes here.
+ * So far: reading eval/golden.yaml and matching key facts (task A5). See docs/lld-assistant.md, Section 10.
  */
 package com.mintwise.assistant.evaluation;

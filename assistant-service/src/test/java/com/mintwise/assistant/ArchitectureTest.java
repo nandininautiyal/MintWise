@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.mintwise.assistant.evaluation.domain.KeyFacts;
 import com.mintwise.assistant.knowledge.domain.Chunker;
 import com.mintwise.assistant.knowledge.domain.ContentHash;
 import com.mintwise.assistant.knowledge.domain.TokenEstimator;
@@ -43,7 +44,7 @@ class ArchitectureTest {
 	/** ReciprocalRankFusion and RelevanceGate join this list in task A6. */
 	@ArchTest
 	static final ArchRule pureClassesArePlainJava = noClasses().that()
-		.belongToAnyOf(Chunker.class, ContentHash.class, TokenEstimator.class)
+		.belongToAnyOf(Chunker.class, ContentHash.class, KeyFacts.class, TokenEstimator.class)
 		.should()
 		.dependOnClassesThat()
 		.resideInAnyPackage("org.springframework..", "org.apache.pdfbox..", "org.jsoup..", "..infra..")

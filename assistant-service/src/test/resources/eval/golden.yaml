@@ -1,0 +1,13 @@
+# For DevGoldenIntegrationTest, on the made-up rule of application-test.properties.
+golden:
+  entries:
+    - { id: not-written, question: "", verified: false }
+    - id: big-city
+      question: "How much in a big city?"
+      kind: ANSWERABLE
+      expected:
+        - { entry: RULE-1, unit: "1" }
+      key-facts: [{ any-of: ["50%", "half"] }]
+      must-mention-regime: OLD
+      verified: false
+    - { id: fund, question: "Which fund?", kind: OUT_OF_SCOPE, expected-route: PRODUCT_PICK, verified: true }
