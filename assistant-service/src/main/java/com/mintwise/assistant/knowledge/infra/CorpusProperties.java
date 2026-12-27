@@ -39,9 +39,15 @@ public record CorpusProperties(@NotNull Path rawDir, @Valid @NotEmpty List<Sourc
 			@NotBlank String corrected, @NotBlank String reason) {
 	}
 
-	/** One downloaded file. */
+	/**
+	 * One downloaded file: a "source" in the database.
+	 *
+	 * @param licenceNote what the publisher's reuse policy says, with its URL
+	 * @param reuseAllowed false: the ingest refuses this source and its file is never read
+	 */
 	public record SourceFile(@NotBlank String id, @NotBlank String name, @NotBlank String title, @NotBlank String url,
-			@NotNull @Pattern(regexp = "[0-9a-f]{64}") String sha256, @NotNull LocalDate downloadedOn, Layout layout) {
+			@NotNull @Pattern(regexp = "[0-9a-f]{64}") String sha256, @NotNull LocalDate downloadedOn,
+			@NotBlank String publisher, @NotBlank String licenceNote, @NotNull Boolean reuseAllowed, Layout layout) {
 
 		public SourceFile {
 			layout = (layout != null) ? layout : new Layout(null, null, null, null, null, null, null);
@@ -126,7 +132,12 @@ public record CorpusProperties(@NotNull Path rawDir, @Valid @NotEmpty List<Sourc
 		}
 
 		public String headingPath() {
-			return title.equals(ref) ? path + " > " + ref : path + " > " + ref + ": " + title;
+			return path + " > " + fullTitle();
+		}
+
+		/** For example "Section 202: New tax regime". */
+		public String fullTitle() {
+			return title.equals(ref) ? ref : ref + ": " + title;
 		}
 
 	}

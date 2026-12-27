@@ -4,7 +4,8 @@
 # requests. sha256 pins the exact file: if a file changes, the app refuses to read it until someone has
 # checked the new version and updated the hash here.
 #
-# Reuse terms: https://www.incometaxindia.gov.in/copyright-policy (free, with acknowledgement).
+# Each file is one "source" (docs/lld-assistant.md, Section 4). Every source states its publisher, its
+# reuse terms and whether we may reuse it. The ingest refuses a source with reuse-allowed: false.
 #
 # Spring Boot reads this file as configuration (spring.config.import in application.properties) into
 # CorpusProperties. Entry types are explained in CorpusProperties.EntryType.
@@ -22,6 +23,9 @@ mintwise:
         url: "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
         sha256: d54a0ed6a91673d1a4fbcef9b5e472c3efe441139fae38f85a5a0c5b2cfc998b
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
         # Body text is 9 pt. Footnotes (8 pt) quote wording that was replaced, so they must not be read.
         layout: { min-font-size: 8.5 }
       - id: finance-act-2026
@@ -30,6 +34,9 @@ mintwise:
         url: "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
         sha256: f01136356e61b2534328153941a68f13afd06fe8587d347757c89101d9cc564f
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
         # Cuts off the page header (top) and the notes in the side margins.
         layout: { top: 60, left: 115, right: 490 }
       - id: rule-279
@@ -38,24 +45,36 @@ mintwise:
         url: "https://wm.incometaxindia.gov.in/web/guest/w/rule-279-1"
         sha256: 6405299afbf33faf4c4b26e28708d2915fc60c95bea7734b8d67e305e081c4c5
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
       - id: faqs-general
         name: "faqs-general.pdf"
         title: "General FAQs"
         url: "https://www.incometaxindia.gov.in/documents/d/guest/general-faqs"
         sha256: 4d2eda308eb69d57a8283f4389d505a5de5d19fd669da736b5c29379c3f94cbd
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
       - id: faqs-computation
         name: "faqs-computation-of-tax.pdf"
         title: "FAQs on Computation of Tax"
         url: "https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-computation-of-tax"
         sha256: 348666bb51f4b46efc3667472930e7aaebdb4d8bcc103ccb2ac347327ba2e8ab
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
       - id: faqs-transition
         name: "faqs-transition.pdf"
         title: "FAQs on Interplay and Transition (updated version)"
         url: "https://www.incometaxindia.gov.in/documents/81799/11848482/Updated-FQAs-on-Interplay&Transitions.pdf"
         sha256: cf1d4ad8e7c7bc144dae8102f0418b2b8bbf4e2789e9a10dabf296fe8c43b62a
         downloaded-on: 2026-12-26
+        publisher: "Income Tax Department"
+        licence-note: "Free reproduction without permission if accurate and acknowledged, no commercial use without written permission: https://www.incometaxindia.gov.in/copyright-policy"
+        reuse-allowed: true
         # Cuts off page numbers, and skips the fonts used only inside pictures (scrambled infographic text).
         layout: { bottom: 780, max-font-size: 15, skip-fonts: [Helvetica, HiddenHorzOCR, Times-Bold, Times-Roman, Courier] }
     entries:

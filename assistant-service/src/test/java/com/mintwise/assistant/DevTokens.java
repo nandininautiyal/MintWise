@@ -25,17 +25,24 @@ final class DevTokens {
 
 	/** A valid token for {@code subject}, signed with {@code devSecret}, good for 5 minutes. */
 	static String sign(String devSecret, String subject) {
+		return sign(devSecret, subject, null);
+	}
+
+	/** Same, with a scope such as "internal"; null for none. */
+	static String sign(String devSecret, String subject, String scope) {
 		byte[] secret = devSecret.getBytes(StandardCharsets.UTF_8);
 		NimbusJwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<>(new SecretKeySpec(secret, "HmacSHA256")));
 		Instant now = Instant.now();
-		JwtClaimsSet claims = JwtClaimsSet.builder()
+		JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
 			.issuer(DevSecurityConfig.ISSUER)
 			.subject(subject)
 			.issuedAt(now)
-			.expiresAt(now.plusSeconds(300))
-			.build();
+			.expiresAt(now.plusSeconds(300));
+		if (scope != null) {
+			claims.claim("scope", scope);
+		}
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-		return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+		return encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
 	}
 
 }

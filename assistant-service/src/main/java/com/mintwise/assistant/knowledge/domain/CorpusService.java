@@ -1,11 +1,12 @@
 package com.mintwise.assistant.knowledge.domain;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mintwise.assistant.knowledge.infra.CorpusReader;
 import org.springframework.stereotype.Service;
 
-/** Reads and chunks the whole corpus. Nothing is stored yet; that comes in task A4. */
+/** Reads the corpus from the downloaded files. Storing it is {@link IngestService}'s job. */
 @Service
 public class CorpusService {
 
@@ -17,8 +18,18 @@ public class CorpusService {
 		this.reader = reader;
 	}
 
+	/** Every chunk of every source we may reuse. */
 	public List<Chunk> chunks() {
-		return reader.readAll().stream().flatMap(document -> chunker.chunk(document).stream()).toList();
+		return reader.readAll().stream().flatMap(document -> chunker.chunk(document.text()).stream()).toList();
+	}
+
+	public Optional<Source> source(String sourceId) {
+		return reader.source(sourceId);
+	}
+
+	/** The documents of one source, in the order of sources.yaml. */
+	public List<SourceDocument> documents(String sourceId) {
+		return reader.read(sourceId);
 	}
 
 }

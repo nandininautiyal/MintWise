@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.mintwise.assistant.knowledge.domain.Chunker;
+import com.mintwise.assistant.knowledge.domain.ContentHash;
 import com.mintwise.assistant.knowledge.domain.TokenEstimator;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -23,18 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 @AnalyzeClasses(packages = "com.mintwise", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
-	/**
-	 * allowEmptyShould(true): no api package has classes yet, and ArchUnit fails a rule that matches
-	 * no classes. REMOVE allowEmptyShould with the first api class (the ingest endpoints of task A4),
-	 * so the rule can't pass by checking nothing.
-	 */
 	@ArchTest
 	static final ArchRule apiDoesNotUseInfra = noClasses().that()
 		.resideInAPackage("..api..")
 		.should()
 		.dependOnClassesThat()
 		.resideInAPackage("..infra..")
-		.allowEmptyShould(true)
 		.because("controllers call services; only the domain layer talks to repositories");
 
 	@ArchTest
@@ -48,7 +43,7 @@ class ArchitectureTest {
 	/** ReciprocalRankFusion and RelevanceGate join this list in task A6. */
 	@ArchTest
 	static final ArchRule pureClassesArePlainJava = noClasses().that()
-		.belongToAnyOf(Chunker.class, TokenEstimator.class)
+		.belongToAnyOf(Chunker.class, ContentHash.class, TokenEstimator.class)
 		.should()
 		.dependOnClassesThat()
 		.resideInAnyPackage("org.springframework..", "org.apache.pdfbox..", "org.jsoup..", "..infra..")

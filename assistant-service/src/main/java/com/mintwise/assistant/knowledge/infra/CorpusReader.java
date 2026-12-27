@@ -8,10 +8,16 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
+import com.mintwise.assistant.knowledge.domain.LawTag;
 import com.mintwise.assistant.knowledge.domain.ParsedDocument;
+import com.mintwise.assistant.knowledge.domain.Source;
+import com.mintwise.assistant.knowledge.domain.SourceDocument;
 import com.mintwise.assistant.knowledge.infra.CorpusProperties.Entry;
 import com.mintwise.assistant.knowledge.infra.CorpusProperties.EntryType;
 import com.mintwise.assistant.knowledge.infra.CorpusProperties.SourceFile;
@@ -32,36 +38,72 @@ public class CorpusReader {
 		this.properties = properties;
 	}
 
-	public List<ParsedDocument> readAll() {
-		CorpusReview review = new CorpusReview(properties);
-		List<ParsedDocument> documents = new ArrayList<>();
-		for (SourceFile file : properties.files()) {
-			List<Entry> entries = properties.entries().stream().filter(entry -> entry.file().equals(file.id())).toList();
-			try {
-				documents.addAll(read(file, entries, review));
-			}
-			catch (IOException ex) {
-				throw new UncheckedIOException("Could not read " + file.name(), ex);
-			}
-		}
-		return documents;
+	/** Every source we may reuse. The others are never opened. */
+	public List<SourceDocument> readAll() {
+		return properties.files()
+			.stream()
+			.filter(SourceFile::reuseAllowed)
+			.flatMap(file -> read(file).stream())
+			.toList();
 	}
 
-	private List<ParsedDocument> read(SourceFile file, List<Entry> entries, CorpusReview review) throws IOException {
+	public List<SourceDocument> read(String sourceId) {
+		return read(properties.file(sourceId));
+	}
+
+	public Optional<Source> source(String sourceId) {
+		return properties.files()
+			.stream()
+			.filter(file -> file.id().equals(sourceId))
+			.findFirst()
+			.map(file -> new Source(file.id(), file.publisher(), file.title(), file.url(), file.licenceNote(),
+					file.reuseAllowed()));
+	}
+
+	private List<SourceDocument> read(SourceFile file) {
+		List<Entry> entries = properties.entries().stream().filter(entry -> entry.file().equals(file.id())).toList();
+		requireDistinctIds(entries);
+		try {
+			return read(file, entries, new CorpusReview(properties));
+		}
+		catch (IOException ex) {
+			throw new UncheckedIOException("Could not read " + file.name(), ex);
+		}
+	}
+
+	private List<SourceDocument> read(SourceFile file, List<Entry> entries, CorpusReview review) throws IOException {
 		byte[] content = verifiedContent(file);
-		List<ParsedDocument> documents = new ArrayList<>();
+		List<SourceDocument> documents = new ArrayList<>();
 		if (entries.stream().allMatch(entry -> entry.type() == EntryType.HTML_RULE)) {
 			String html = new String(content, StandardCharsets.UTF_8);
-			entries.forEach(entry -> documents.add(review.apply(entry, new HtmlRuleParser().parse(html, entry))));
+			for (Entry entry : entries) {
+				documents.add(sourceDocument(file, entry, review.apply(entry, new HtmlRuleParser().parse(html, entry))));
+			}
 			return documents;
 		}
 		try (PDDocument pdf = Loader.loadPDF(content)) {
 			PdfDocumentParser parser = new PdfDocumentParser(pdf, file.layout());
 			for (Entry entry : entries) {
-				documents.add(review.apply(entry, parser.parse(entry)));
+				documents.add(sourceDocument(file, entry, review.apply(entry, parser.parse(entry))));
 			}
 		}
 		return documents;
+	}
+
+	private static SourceDocument sourceDocument(SourceFile file, Entry entry, ParsedDocument text) {
+		String url = (entry.page() != null) ? file.url() + "#page=" + entry.page() : file.url();
+		return new SourceDocument(entry.id(), entry.fullTitle(), url, new LawTag(entry.law(), entry.taxYear()),
+				file.downloadedOn(), text);
+	}
+
+	/** The id is the document's key in the database, so two entries with the same one would overwrite each other. */
+	private static void requireDistinctIds(List<Entry> entries) {
+		Set<String> seen = new HashSet<>();
+		for (Entry entry : entries) {
+			if (!seen.add(entry.id())) {
+				throw new CorpusException("sources.yaml has two entries with the id " + entry.id());
+			}
+		}
 	}
 
 	private byte[] verifiedContent(SourceFile file) throws IOException {
