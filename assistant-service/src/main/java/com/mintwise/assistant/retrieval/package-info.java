@@ -1,6 +1,7 @@
 /**
- * Retrieval: vector and keyword search, rank fusion and the relevance gate (domain / infra).
+ * Retrieval: vector and keyword search, rank fusion, the relevance gate and the prompt budget (domain / infra).
  * <p>
- * Empty in task A0; see docs/lld-assistant.md, Section 3, for what goes here.
+ * Other features use {@link com.mintwise.assistant.retrieval.domain.HybridRetriever}. See
+ * docs/lld-assistant.md, Section 6, steps 3 to 8.
  */
 package com.mintwise.assistant.retrieval;

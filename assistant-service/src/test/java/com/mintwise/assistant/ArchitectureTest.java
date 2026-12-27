@@ -4,10 +4,17 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.mintwise.assistant.evaluation.domain.GateSweep;
 import com.mintwise.assistant.evaluation.domain.KeyFacts;
+import com.mintwise.assistant.evaluation.domain.RetrievalMetrics;
+import com.mintwise.assistant.evaluation.domain.RetrievalReport;
 import com.mintwise.assistant.knowledge.domain.Chunker;
 import com.mintwise.assistant.knowledge.domain.ContentHash;
 import com.mintwise.assistant.knowledge.domain.TokenEstimator;
+import com.mintwise.assistant.retrieval.domain.KeywordQuestion;
+import com.mintwise.assistant.retrieval.domain.PromptBudget;
+import com.mintwise.assistant.retrieval.domain.ReciprocalRankFusion;
+import com.mintwise.assistant.retrieval.domain.RelevanceGate;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -41,10 +48,11 @@ class ArchitectureTest {
 		.resideInAPackage("..api..")
 		.because("business logic must not know about HTTP requests and responses");
 
-	/** ReciprocalRankFusion and RelevanceGate join this list in task A6. */
 	@ArchTest
 	static final ArchRule pureClassesArePlainJava = noClasses().that()
-		.belongToAnyOf(Chunker.class, ContentHash.class, KeyFacts.class, TokenEstimator.class)
+		.belongToAnyOf(Chunker.class, ContentHash.class, KeyFacts.class, TokenEstimator.class, KeywordQuestion.class,
+				ReciprocalRankFusion.class, RelevanceGate.class, PromptBudget.class, RetrievalMetrics.class,
+				GateSweep.class, RetrievalReport.class)
 		.should()
 		.dependOnClassesThat()
 		.resideInAnyPackage("org.springframework..", "org.apache.pdfbox..", "org.jsoup..", "..infra..")
