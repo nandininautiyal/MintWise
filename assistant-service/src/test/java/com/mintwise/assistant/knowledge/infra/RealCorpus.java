@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Map;
 
 import com.mintwise.assistant.knowledge.domain.Chunk;
+import com.mintwise.assistant.knowledge.domain.Chunker;
 import com.mintwise.assistant.knowledge.domain.CorpusService;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.ResourcePropertySource;
 
 /** The real sources.yaml, corrections.yaml and the downloaded files, for tests that only run where those files exist. */
 public final class RealCorpus {
@@ -29,7 +31,15 @@ public final class RealCorpus {
 	}
 
 	public static List<Chunk> chunks() throws IOException {
-		return new CorpusService(new CorpusReader(properties())).chunks();
+		return new CorpusService(new CorpusReader(properties()), chunker()).chunks();
+	}
+
+	/** The app's own chunk size. Environment variables go first, as in the app, to try another size. */
+	public static Chunker chunker() throws IOException {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addLast(new ResourcePropertySource("classpath:application.properties"));
+		return new Chunker(environment.getRequiredProperty("mintwise.chunking.min-tokens", Integer.class),
+				environment.getRequiredProperty("mintwise.chunking.max-tokens", Integer.class));
 	}
 
 	/** Works without the downloaded files: the two yaml files are in Git. */

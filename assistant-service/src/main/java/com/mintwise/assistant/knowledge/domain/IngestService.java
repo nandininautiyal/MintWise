@@ -54,12 +54,13 @@ public class IngestService {
 
 	private final TaskExecutor executor;
 
-	private final Chunker chunker = new Chunker();
+	private final Chunker chunker;
 
-	public IngestService(CorpusService corpus, LlmClient llm, SourceRepository sources, DocumentRepository documents,
-			IngestRunRepository runs, TransactionTemplate transaction,
+	public IngestService(CorpusService corpus, Chunker chunker, LlmClient llm, SourceRepository sources,
+			DocumentRepository documents, IngestRunRepository runs, TransactionTemplate transaction,
 			@Qualifier("ingestExecutor") TaskExecutor executor) {
 		this.corpus = corpus;
+		this.chunker = chunker;
 		this.llm = llm;
 		this.sources = sources;
 		this.documents = documents;

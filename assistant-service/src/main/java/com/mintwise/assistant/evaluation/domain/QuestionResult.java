@@ -19,9 +19,10 @@ public record QuestionResult(String id, Kind kind, boolean verified, Map<SearchM
 	/**
 	 * @param rank of the first right chunk, from 1; null if it isn't in the top {@link RetrievalMetrics#DEPTH}
 	 * @param inPrompt a right chunk is among those that fit into the prompt
+	 * @param allFactsInPrompt the right chunks in the prompt contain every key fact together
 	 * @param promptChunks how many chunks fit into the prompt
 	 */
-	public record Placement(Integer rank, boolean inPrompt, int promptChunks) {
+	public record Placement(Integer rank, boolean inPrompt, boolean allFactsInPrompt, int promptChunks) {
 
 		boolean isInTop(int count) {
 			return rank != null && rank <= count;

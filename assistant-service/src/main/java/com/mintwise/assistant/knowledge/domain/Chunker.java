@@ -10,19 +10,16 @@ import java.util.stream.Stream;
  * Cuts a parsed document into chunks. Pure Java: no Spring, no files, no model.
  * <ol>
  * <li>Each legal unit (sub-section) is one piece.</li>
- * <li>A piece above {@link #MAX_TOKENS} is split between its paragraphs (clauses or table rows), into
+ * <li>A piece above the maximum size is split between its paragraphs (clauses or table rows), into
  * parts of similar size. A single paragraph that is too long is split between sentences.</li>
- * <li>A piece below {@link #MIN_TOKENS} is merged with its neighbour, if the two fit together and are
+ * <li>A piece below the minimum size is merged with its neighbour, if the two fit together and are
  * about the same law and tax year.</li>
  * </ol>
  * Pieces of different documents are never merged, so a chunk always cites one section. A section that
- * is short as a whole therefore stays a short chunk.
+ * is short as a whole therefore stays a short chunk. A single sentence or table row above the maximum also
+ * stays whole.
  */
 public final class Chunker {
-
-	public static final int MIN_TOKENS = 150;
-
-	public static final int MAX_TOKENS = 500;
 
 	/**
 	 * The space after a full stop, semicolon or question mark. Not after "Sl." or "No.", and "; or" stays
@@ -54,13 +51,35 @@ public final class Chunker {
 
 	}
 
+	private final int minTokens;
+
+	private final int maxTokens;
+
+	/** Sizes in estimated tokens (see {@link TokenEstimator}), including the heading path. */
+	public Chunker(int minTokens, int maxTokens) {
+		if (minTokens < 1 || minTokens >= maxTokens) {
+			throw new IllegalArgumentException(
+					"The minimum chunk size must be at least 1 and below the maximum, but they are " + minTokens + " and " + maxTokens);
+		}
+		this.minTokens = minTokens;
+		this.maxTokens = maxTokens;
+	}
+
+	public int minTokens() {
+		return minTokens;
+	}
+
+	public int maxTokens() {
+		return maxTokens;
+	}
+
 	public List<Chunk> chunk(ParsedDocument document) {
 		// The heading path is embedded with every chunk, so it uses up part of the budget.
 		int longestLabel = document.units().stream().mapToInt(unit -> TokenEstimator.estimate(unit.label())).max().orElse(0);
 		int labelTokens = 2 * longestLabel + 2;
 		int headingTokens = TokenEstimator.estimate(document.headingPath()) + labelTokens;
-		int maxBody = MAX_TOKENS - headingTokens;
-		int minBody = MIN_TOKENS - headingTokens;
+		int maxBody = maxTokens - headingTokens;
+		int minBody = minTokens - headingTokens;
 
 		List<Piece> pieces = new ArrayList<>();
 		for (LegalUnit unit : document.units()) {

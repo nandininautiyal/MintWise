@@ -12,10 +12,11 @@ public class CorpusService {
 
 	private final CorpusReader reader;
 
-	private final Chunker chunker = new Chunker();
+	private final Chunker chunker;
 
-	public CorpusService(CorpusReader reader) {
+	public CorpusService(CorpusReader reader, Chunker chunker) {
 		this.reader = reader;
+		this.chunker = chunker;
 	}
 
 	/** Every chunk of every source we may reuse. */

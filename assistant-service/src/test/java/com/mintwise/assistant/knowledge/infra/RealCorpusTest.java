@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.List;
 
 import com.mintwise.assistant.knowledge.domain.Chunk;
-import com.mintwise.assistant.knowledge.domain.Chunker;
 import com.mintwise.assistant.knowledge.domain.LawTag;
 import com.mintwise.assistant.knowledge.domain.LawTag.Law;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,9 +28,10 @@ class RealCorpusTest {
 	}
 
 	@Test
-	void everyEntryGivesChunksOfTheRightSize() {
+	void everyEntryGivesChunksOfTheRightSize() throws IOException {
+		int maxTokens = RealCorpus.chunker().maxTokens();
 		assertThat(chunks.stream().map(Chunk::documentId).distinct()).hasSize(32);
-		assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.tokenCount()).isLessThanOrEqualTo(Chunker.MAX_TOKENS));
+		assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.tokenCount()).isLessThanOrEqualTo(maxTokens));
 	}
 
 	@Test

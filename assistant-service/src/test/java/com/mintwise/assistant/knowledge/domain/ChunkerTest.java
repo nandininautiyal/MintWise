@@ -1,6 +1,7 @@
 package com.mintwise.assistant.knowledge.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,6 +12,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** "tax" is one token, so a paragraph of n times "tax" has exactly n tokens. */
@@ -18,7 +20,9 @@ class ChunkerTest {
 
 	private static final LawTag TAG = new LawTag(LawTag.Law.ITA_2025, "2026-27");
 
-	private final Chunker chunker = new Chunker();
+	private static final int MAX_TOKENS = 500;
+
+	private final Chunker chunker = new Chunker(150, MAX_TOKENS);
 
 	/** Unit sizes in tokens, each unit as one or more paragraphs, and the chunks that should come out. */
 	static Stream<Arguments> documents() {
@@ -47,7 +51,7 @@ class ChunkerTest {
 		List<Chunk> chunks = chunker.chunk(document(units));
 
 		assertThat(chunks).extracting(Chunk::sectionRef).isEqualTo(expectedRefs);
-		assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.tokenCount()).isLessThanOrEqualTo(Chunker.MAX_TOKENS));
+		assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.tokenCount()).isLessThanOrEqualTo(MAX_TOKENS));
 		assertNothingLost(units, chunks);
 	}
 
@@ -81,7 +85,7 @@ class ChunkerTest {
 
 		assertThat(chunks).hasSizeGreaterThan(1);
 		assertThat(chunks).allSatisfy(chunk -> {
-			assertThat(chunk.tokenCount()).isLessThanOrEqualTo(Chunker.MAX_TOKENS);
+			assertThat(chunk.tokenCount()).isLessThanOrEqualTo(MAX_TOKENS);
 			assertThat(chunk.body().lines()).allSatisfy(line -> assertThat(line).startsWith("tax").endsWith("4; or"));
 		});
 	}
@@ -104,6 +108,31 @@ class ChunkerTest {
 		assertThat(chunk.headingPath()).isEqualTo("Act > Section 9: Title > (1)");
 		assertThat(chunk.textToEmbed()).isEqualTo("Act > Section 9: Title > (1)\nRate of tax: 5%");
 		assertThat(chunk.rateTable()).isTrue();
+	}
+
+	@Test
+	void aSmallerSizeGivesSmallerChunksThatStillCiteTheSameUnit() {
+		List<LegalUnit> units = List.of(unit("(1)", 100, 100, 100, 100), unit("(2)", 120));
+
+		List<Chunk> chunks = new Chunker(100, 250).chunk(document(units));
+
+		assertThat(chunks).extracting(Chunk::sectionRef).containsExactly("Section 9(1)", "Section 9(1)", "Section 9(2)");
+		assertThat(chunks).allSatisfy(chunk -> assertThat(chunk.tokenCount()).isLessThanOrEqualTo(250));
+		assertNothingLost(units, chunks);
+	}
+
+	@Test
+	void aSentenceAboveTheMaximumStaysWhole() {
+		List<Chunk> chunks = new Chunker(100, 250).chunk(document(List.of(unit("(1)", 300))));
+
+		assertThat(chunks).hasSize(1);
+		assertThat(chunks.getFirst().tokenCount()).isGreaterThan(250);
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "0, 500", "500, 500", "500, 150" })
+	void refusesSizesThatMakeNoSense(int minTokens, int maxTokens) {
+		assertThatThrownBy(() -> new Chunker(minTokens, maxTokens)).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	private static void assertNothingLost(List<LegalUnit> units, List<Chunk> chunks) {

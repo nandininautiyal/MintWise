@@ -58,18 +58,22 @@ class DevEvaluationIntegrationTest {
 			.andExpect(content().contentType("text/markdown;charset=UTF-8"))
 			// The entry without a question is left out.
 			.andExpect(content().string(containsString("1 answerable, 0 unanswerable, 1 out of scope")))
-			.andExpect(content().string(containsString("| Vector only | 100.0% | 100.0% | 1.00 | 100.0% |")))
-			.andExpect(content().string(containsString("| Keyword only (all words) | 0.0% | 0.0% | 0.00 | 0.0% |")))
+			.andExpect(content().string(containsString("| Vector only | 100.0% | 100.0% | 1.00 | 100.0% | 100.0% |")))
+			.andExpect(content().string(containsString("| Keyword only (all words) | 0.0% | 0.0% | 0.00 | 0.0% | 0.0% |")))
 			.andExpect(content().string(containsString("Verified answerable questions only (0)\n\nNone")))
 			.andExpect(content().string(containsString("2. among those, the most correct refusals\n")));
 
 		Map<String, Object> run = jdbc.sql("""
-				SELECT git_sha, config->>'embeddingModel' AS model,
+				SELECT git_sha, (config->>'chunkMaxTokens')::int AS max_tokens, (config->>'searchedChunks')::int AS searched,
+				       config->>'embeddingModel' AS model,
 				       (metrics->'all'->'HYBRID_ANY_WORD'->>'recallAt4')::float AS recall,
 				       jsonb_array_length(per_question) AS questions
 				FROM eval_runs
 				""").query().singleRow();
-		assertThat(run).containsEntry("model", "fake-embedding").containsEntry("recall", 1.0).containsEntry("questions", 2);
+		assertThat(run).containsEntry("model", "fake-embedding").containsEntry("recall", 1.0).containsEntry("questions", 2)
+			.containsEntry("max_tokens", 500)
+			// Rule 1(2) is tagged as 1961 Act, so only 1(1) is searched.
+			.containsEntry("searched", 1);
 		assertThat((String) run.get("git_sha")).matches("[0-9a-f]{40}(-dirty)?|unknown");
 	}
 

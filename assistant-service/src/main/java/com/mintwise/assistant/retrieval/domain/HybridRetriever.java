@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.List;
 
 import com.mintwise.assistant.retrieval.infra.KeywordSearch;
+import com.mintwise.assistant.retrieval.infra.SearchedCorpusQuery;
 import com.mintwise.assistant.retrieval.infra.VectorSearch;
 import com.mintwise.llm.LlmClient;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,13 +29,16 @@ public class HybridRetriever {
 
 	private final KeywordSearch keywordSearch;
 
+	private final SearchedCorpusQuery searchedCorpus;
+
 	private final RelevanceGate gate;
 
 	public HybridRetriever(LlmClient llm, VectorSearch vectorSearch, KeywordSearch keywordSearch,
-			@Value("${mintwise.retrieval.gate-threshold}") double gateThreshold) {
+			SearchedCorpusQuery searchedCorpus, @Value("${mintwise.retrieval.gate-threshold}") double gateThreshold) {
 		this.llm = llm;
 		this.vectorSearch = vectorSearch;
 		this.keywordSearch = keywordSearch;
+		this.searchedCorpus = searchedCorpus;
 		this.gate = new RelevanceGate(gateThreshold);
 	}
 
@@ -60,6 +64,11 @@ public class HybridRetriever {
 	/** Only the keyword search, so that the evaluation can compare the two ways of matching. */
 	public List<RetrievedChunk> searchKeywords(String question, KeywordMatching matching) {
 		return keywordSearch.search(question, matching, llm.modelNames().embeddingModel(), RESULTS_PER_SEARCH);
+	}
+
+	/** What the searches choose from, so that a saved evaluation says which chunks it was run on. */
+	public SearchedCorpus searchedCorpus() {
+		return searchedCorpus.measure(llm.modelNames().embeddingModel());
 	}
 
 	public RelevanceGate gate() {

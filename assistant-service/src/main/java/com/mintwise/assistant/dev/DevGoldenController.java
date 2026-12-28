@@ -40,11 +40,12 @@ public class DevGoldenController {
 
 	private final Path goldenSet;
 
-	private final Chunker chunker = new Chunker();
+	private final Chunker chunker;
 
-	public DevGoldenController(CorpusService corpusService,
+	public DevGoldenController(CorpusService corpusService, Chunker chunker,
 			@Value("${mintwise.evaluation.golden-set}") String goldenSet) {
 		this.corpusService = corpusService;
+		this.chunker = chunker;
 		this.goldenSet = Path.of(goldenSet);
 	}
 

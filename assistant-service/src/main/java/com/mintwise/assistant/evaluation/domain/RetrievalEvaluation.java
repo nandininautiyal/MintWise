@@ -11,6 +11,7 @@ import com.mintwise.assistant.evaluation.domain.GoldenEntry.Kind;
 import com.mintwise.assistant.evaluation.domain.QuestionResult.Placement;
 import com.mintwise.assistant.evaluation.infra.EvalRunRepository;
 import com.mintwise.assistant.evaluation.infra.GitCommit;
+import com.mintwise.assistant.knowledge.domain.Chunker;
 import com.mintwise.assistant.retrieval.domain.HybridRetriever;
 import com.mintwise.assistant.retrieval.domain.KeywordMatching;
 import com.mintwise.assistant.retrieval.domain.PromptBudget;
@@ -18,6 +19,7 @@ import com.mintwise.assistant.retrieval.domain.ReciprocalRankFusion;
 import com.mintwise.assistant.retrieval.domain.RelevanceGate;
 import com.mintwise.assistant.retrieval.domain.Retrieval;
 import com.mintwise.assistant.retrieval.domain.RetrievedChunk;
+import com.mintwise.assistant.retrieval.domain.SearchedCorpus;
 import com.mintwise.llm.LlmClient;
 import org.springframework.stereotype.Service;
 
@@ -33,13 +35,17 @@ public class RetrievalEvaluation {
 
 	private final LlmClient llm;
 
+	private final Chunker chunker;
+
 	private final EvalRunRepository runs;
 
 	private final GitCommit gitCommit;
 
-	public RetrievalEvaluation(HybridRetriever retriever, LlmClient llm, EvalRunRepository runs, GitCommit gitCommit) {
+	public RetrievalEvaluation(HybridRetriever retriever, LlmClient llm, Chunker chunker, EvalRunRepository runs,
+			GitCommit gitCommit) {
 		this.retriever = retriever;
 		this.llm = llm;
+		this.chunker = chunker;
 		this.runs = runs;
 		this.gitCommit = gitCommit;
 	}
@@ -88,7 +94,11 @@ public class RetrievalEvaluation {
 			}
 		}
 		List<RetrievedChunk> prompt = PromptBudget.pack(top);
-		return new Placement(rank, prompt.stream().anyMatch(chunk -> isRight(entry, chunk)), prompt.size());
+		List<RetrievedChunk> rightInPrompt = prompt.stream().filter(chunk -> isRight(entry, chunk)).toList();
+		boolean allFacts = entry.keyFacts()
+			.stream()
+			.allMatch(fact -> rightInPrompt.stream().anyMatch(chunk -> fact.isIn(chunk.body())));
+		return new Placement(rank, !rightInPrompt.isEmpty(), allFacts, prompt.size());
 	}
 
 	private static boolean isRight(GoldenEntry entry, RetrievedChunk chunk) {
@@ -100,6 +110,13 @@ public class RetrievalEvaluation {
 		Map<String, Object> config = new LinkedHashMap<>();
 		config.put("mode", "retrieval-only");
 		config.put("embeddingModel", llm.modelNames().embeddingModel());
+		// The setting, and what is really in the database: they differ if nobody ingested after a change.
+		config.put("chunkMinTokens", chunker.minTokens());
+		config.put("chunkMaxTokens", chunker.maxTokens());
+		SearchedCorpus corpus = retriever.searchedCorpus();
+		config.put("searchedChunks", corpus.chunks());
+		config.put("searchedChunksMedianTokens", corpus.medianTokens());
+		config.put("searchedChunksMaxTokens", corpus.maxTokens());
 		config.put("resultsPerSearch", HybridRetriever.RESULTS_PER_SEARCH);
 		config.put("keywordMatching", KeywordMatching.ANY_WORD);
 		config.put("rrfK", ReciprocalRankFusion.K);

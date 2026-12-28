@@ -69,9 +69,11 @@ public record RetrievalReport(List<QuestionResult> results, RelevanceGate config
 			page.append("None, so there is nothing to report.\n");
 			return;
 		}
-		page.append("| Search | Recall@4 | Recall@8 | MRR | Recall in the prompt |\n|---|---|---|---|---|\n");
-		metrics.forEach((mode, m) -> page.append("| %s | %s | %s | %s | %s |\n".formatted(mode.label(),
-				percent(m.recallAt4()), percent(m.recallAt8()), decimals(m.mrr(), 2), percent(m.recallInPrompt()))));
+		page.append("| Search | Recall@4 | Recall@8 | MRR | Recall in the prompt | "
+				+ "All key facts in the prompt |\n|---|---|---|---|---|---|\n");
+		metrics.forEach((mode, m) -> page.append("| %s | %s | %s | %s | %s | %s |\n".formatted(mode.label(),
+				percent(m.recallAt4()), percent(m.recallAt8()), decimals(m.mrr(), 2), percent(m.recallInPrompt()),
+				percent(m.allFactsInPrompt()))));
 	}
 
 	private void appendGate(StringBuilder page) {

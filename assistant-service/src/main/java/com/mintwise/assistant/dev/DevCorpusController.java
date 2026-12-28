@@ -30,12 +30,15 @@ public class DevCorpusController {
 
 	private final CorpusService corpusService;
 
-	public DevCorpusController(CorpusService corpusService) {
+	private final Chunker chunker;
+
+	public DevCorpusController(CorpusService corpusService, Chunker chunker) {
 		this.corpusService = corpusService;
+		this.chunker = chunker;
 	}
 
 	/**
-	 * @param belowMinimum chunks under {@link Chunker#MIN_TOKENS}: short sections that have no neighbour to
+	 * @param belowMinimum chunks under the minimum size: short sections that have no neighbour to
 	 *        merge with, for example
 	 * @param rateTableChunks every chunk with a table of rates or limits, to compare with the PDF
 	 */
@@ -58,8 +61,8 @@ public class DevCorpusController {
 		return new Summary(perDocument.size(), chunks.size(),
 				new TokenSpread(sizes.getFirst(), percentile(sizes, 10), percentile(sizes, 50), percentile(sizes, 90),
 						sizes.getLast()),
-				sizes.stream().filter(size -> size < Chunker.MIN_TOKENS).count(),
-				sizes.stream().filter(size -> size > Chunker.MAX_TOKENS).count(), perDocument,
+				sizes.stream().filter(size -> size < chunker.minTokens()).count(),
+				sizes.stream().filter(size -> size > chunker.maxTokens()).count(), perDocument,
 				chunks.stream().filter(Chunk::rateTable).toList());
 	}
 
